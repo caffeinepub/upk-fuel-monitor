@@ -1,113 +1,73 @@
 {
   "kind": "build_request",
-  "title": "Change Site ID from Principal to free-text code across the app",
+  "title": "Update fuel type options, remove Daily Stock input, and show tank capacity in kL",
   "projectName": "UPK Fuel Monitor",
   "priority": "normal",
   "requirements": [
     {
-      "id": "REQ-16",
-      "text": "Update the backend data model so `siteId` is a `Text` (free-text code such as `ULPLTD-WAENA`, `PLTD-ARSO`, `PLTMG-MPP-50MW`) instead of `Principal` for all site-related entities (Sites, TankCapacity, DailyFuelRecord, DailyPTTReportRequest) and all related storage keys and lookups.",
-      "target": "backend",
-      "source": {
-        "messageIds": [
-          "msg-5"
-        ],
-        "quotes": [
-          "ya ubah jd test biasa"
-        ]
-      },
-      "acceptanceCriteria": [
-        "The Motoko types `TankCapacity.siteId`, `DailyFuelRecord.siteId`, and `DailyPTTReportRequest.siteId` are `Text` (not `Principal`).",
-        "The sites map uses `Text` keys (not `Principal`).",
-        "All composite keys and comparisons that previously used `siteId.toText()` are updated to use the `Text` siteId directly.",
-        "Backend compiles and candid interface reflects `Text` for siteId parameters/fields."
-      ]
-    },
-    {
-      "id": "REQ-17",
-      "text": "Update backend canister APIs that currently accept/return `siteId : Principal` to accept/return `siteId : Text`, including at minimum: `createSite`, `updateSite`, `deleteSite`, `getSite`, `getAllSites`, `getTankCapacity`, `getTankCapacitiesForSite`, `getDailyFuelRecord`, `getDailyFuelRecordsForSite`, `getDailyPTTReport`, and `getStatusCategoryCounts`.",
-      "target": "backend",
-      "source": {
-        "messageIds": [
-          "msg-5"
-        ],
-        "quotes": [
-          "ya ubah jd test biasa"
-        ]
-      },
-      "acceptanceCriteria": [
-        "All listed methods accept `Text` site IDs where applicable.",
-        "All methods that return site identifiers (e.g., `getAllSites`) return `(Text, Site)` entries.",
-        "All call sites within `backend/main.mo` are updated accordingly and compile."
-      ]
-    },
-    {
-      "id": "REQ-18",
-      "text": "Add upgrade safety: if the canister currently persists any existing state that uses `Principal` site IDs, provide a conditional migration in `backend/migration.mo` to convert existing siteId keys/fields to `Text` using `Principal.toText()` so existing data continues to work after upgrade.",
-      "target": "backend",
-      "source": {
-        "messageIds": [
-          "msg-5"
-        ],
-        "quotes": [
-          "ya ubah jd test biasa"
-        ]
-      },
-      "acceptanceCriteria": [
-        "If stable state is present for sites/tank capacities/fuel records, migration converts Principal-based IDs to their textual representation.",
-        "If no such stable state exists, `migration.mo` is not added/modified (per conditional migration policy).",
-        "Post-upgrade, previously stored records remain accessible via the converted Text site IDs."
-      ]
-    },
-    {
-      "id": "REQ-19",
-      "text": "Update the Sites / Units Management UI to treat Site ID as a free-text code (not a Principal): remove Principal parsing/validation and allow codes like `PLTMG-MPP-50MW` to be created and stored.",
+      "id": "REQ-21",
+      "text": "Update the \"Fuel Type\" (\"Jenis BBM\") dropdown options across the app so users can choose only biodiesel blend codes: B0, B30, B35, B40, and every blend from B50 up to B100 (inclusive). Apply this update at minimum in the Daily Fuel Input/Edit form and the Tank Capacity edit dialog.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-5"
+          "msg-1"
         ],
         "quotes": [
-          "ya ubah jd test biasa"
+          "untuk menu jenis bbm pilihan : B0,B30,B35,B40,B50 SAMPAI B100"
         ]
       },
       "acceptanceCriteria": [
-        "On `frontend/src/pages/SitesPage.tsx`, the Site ID field no longer validates via `Principal.fromText(...)` and no longer shows an error like \"Invalid Principal format\".",
-        "The Site ID label and placeholder are updated to reflect a free-text code (English user-facing text).",
-        "Creating a site with `siteId = \"PLTMG-MPP-50MW\"` succeeds end-to-end (UI -> backend -> refetch -> appears in list).",
-        "The sites table displays the full Site ID (or a sensible truncation with the full value accessible via tooltip/title), and does not assume Principal formatting."
+        "In DailyFuelFormPage, the fuel type Select no longer shows \"Solar\", \"Bensin\", or \"Pertamax\" and instead shows: B0, B30, B35, B40, and all values B50..B100 (inclusive).",
+        "In TankCapacityPage, the fuel type Select no longer shows \"Solar\", \"Bensin\", or \"Pertamax\" and instead shows: B0, B30, B35, B40, and all values B50..B100 (inclusive).",
+        "Existing records that already contain older fuelType strings (e.g., \"Solar\") can still be displayed in tables/reports/charts without runtime errors (even if they are not selectable anymore)."
       ]
     },
     {
-      "id": "REQ-20",
-      "text": "Update React Query hooks and all frontend pages that currently use `Principal` for `siteId` (queries, mutations, filters, routing params, and forms) to use `string` site IDs end-to-end, matching the updated backend candid types.",
+      "id": "REQ-22",
+      "text": "Remove the \"Daily Stock\" (\"Stock Harian\") feature from the Daily Fuel Input/Edit UI by removing the Daily Stock input field and any related UI text, while keeping submissions compatible with the existing backend data model (i.e., dailyStock still gets sent as a number, defaulting to 0).",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-5"
+          "msg-1"
         ],
         "quotes": [
-          "ya ubah jd test biasa"
+          "DAN MENU STOCK HARIAN DI HAPUS"
         ]
       },
       "acceptanceCriteria": [
-        "In `frontend/src/hooks/useQueries.ts`, site CRUD mutations accept `siteId: string` and call backend methods with `Text` site IDs.",
-        "Any hooks that fetch records by site (e.g., `useGetDailyFuelRecord`) accept `siteId: string | undefined` and use `string` in query keys.",
-        "Pages that select/filter by site (Dashboard/Charts/Records/Table/PTT/Daily Fuel Form/Tank Capacity) continue to work with the new string site IDs and do not import or require `@dfinity/principal` for site selection.",
-        "All TypeScript types generated/used for `DailyFuelRecord`, `TankCapacity`, and PTT request handling compile with `siteId` as `string`.",
-        "No user-facing text introduces non-English wording as part of this change."
+        "The DailyFuelFormPage no longer renders an input labeled \"Stock Harian (L)\" (or equivalent).",
+        "When creating/updating a record from the DailyFuelFormPage, the payload still includes a numeric dailyStock value (0 if not otherwise set), so the backend canister continues to accept the record without schema changes."
+      ]
+    },
+    {
+      "id": "REQ-23",
+      "text": "Update the Tank Capacity page to use kL (\"KL\") as the displayed and entered unit for tank capacity. Convert between kL and liters internally so stored values and calculations remain consistent with existing data (backend continues to store numeric capacity values as-is).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "LALU DI MENU KAPASITAS MENGGUNAKAN SATUAN KL"
+        ]
+      },
+      "acceptanceCriteria": [
+        "On TankCapacityPage, the capacity column header and values are shown in kL (KL), not liters (L).",
+        "In the TankCapacityPage edit dialog, the capacity label uses KL and the user enters capacity in kL.",
+        "When loading an existing TankCapacity record, the edit dialog shows capacity converted from stored liters to kL; when saving, the value is converted back from kL to liters before calling the update mutation.",
+        "No backend schema or Motoko type changes are required for this unit change."
       ]
     }
   ],
   "constraints": [
-    "Backend must remain a single-actor Motoko canister with all logic in `backend/main.mo` (migration only if needed).",
-    "Do not edit any files under `frontend/src/components/ui` or any paths listed in `frontend.immutablePaths`.",
-    "Use English for any user-facing text changed/added as part of this request."
+    "Do not edit files under frontend/src/components/ui (Shadcn components); compose them instead.",
+    "Do not modify any immutable frontend paths listed in SYSTEM_CONTEXT.",
+    "Keep the backend as a single Motoko actor in backend/main.mo; only add migration logic if state/schema changes are required (not expected for these UI-only changes)."
   ],
   "nonGoals": [
-    "Adding new site fields beyond the existing Site model (siteName, address, region, isActive).",
-    "Changing authentication/authorization behavior (still Internet Identity + admin-gated site management).",
-    "Adding external databases or third-party services."
+    "Do not introduce a new backend fuel-type enum or validation logic in Motoko (this request is UI option changes).",
+    "Do not redesign dashboard KPIs/charts/tables beyond ensuring they continue to render with the updated fuel type strings.",
+    "Do not change the stored unit semantics globally for all volume fields (only adjust Tank Capacity page UX to show/input in kL with conversion)."
   ],
   "imageRequirements": {
     "required": [],

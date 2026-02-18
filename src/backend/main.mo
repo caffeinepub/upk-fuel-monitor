@@ -12,12 +12,12 @@ import Runtime "mo:core/Runtime";
 import Int32 "mo:core/Int32";
 import Principal "mo:core/Principal";
 import Int "mo:core/Int";
-import Migration "migration";
+
 import MixinAuthorization "authorization/MixinAuthorization";
 import AccessControl "authorization/access-control";
 
 // Apply migration from old version of this specific actor if needed
-(with migration = Migration.run)
+
 actor {
   let accessControlState = AccessControl.initState();
   include MixinAuthorization(accessControlState);

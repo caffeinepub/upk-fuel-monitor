@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle, Edit, Loader2 } from 'lucide-react';
 import { useInternetIdentity } from '../hooks/useInternetIdentity';
 import type { TankCapacity } from '../backend';
+import { getFuelTypeOptions } from '../constants/fuelTypes';
 
 export default function TankCapacityPage() {
   const { data: sites } = useGetAllSites();
@@ -20,9 +21,10 @@ export default function TankCapacityPage() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedSiteId, setSelectedSiteId] = useState<string>('');
-  const [fuelType, setFuelType] = useState<string>('Solar');
-  const [capacity, setCapacity] = useState<string>('0');
+  const [fuelType, setFuelType] = useState<string>('B0');
+  const [capacityKL, setCapacityKL] = useState<string>('0');
   const [error, setError] = useState<string | null>(null);
+  const [editingCapacity, setEditingCapacity] = useState<TankCapacity | undefined>(undefined);
 
   const siteMap = useMemo(() => {
     if (!sites) return new Map();
@@ -41,12 +43,14 @@ export default function TankCapacityPage() {
 
   const handleOpenEditDialog = (siteId: string, existingCapacity?: TankCapacity) => {
     setSelectedSiteId(siteId);
+    setEditingCapacity(existingCapacity);
     if (existingCapacity) {
       setFuelType(existingCapacity.fuelType);
-      setCapacity(existingCapacity.capacity.toString());
+      // Convert from liters to KL for display
+      setCapacityKL((existingCapacity.capacity / 1000).toString());
     } else {
-      setFuelType('Solar');
-      setCapacity('0');
+      setFuelType('B0');
+      setCapacityKL('0');
     }
     setError(null);
     setDialogOpen(true);
@@ -56,28 +60,32 @@ export default function TankCapacityPage() {
     if (!updateCapacity.isPending) {
       setDialogOpen(false);
       setSelectedSiteId('');
-      setFuelType('Solar');
-      setCapacity('0');
+      setFuelType('B0');
+      setCapacityKL('0');
       setError(null);
+      setEditingCapacity(undefined);
     }
   };
 
   const handleSubmit = async () => {
     if (!selectedSiteId || !identity) return;
 
-    const capacityValue = parseFloat(capacity);
-    if (isNaN(capacityValue) || capacityValue < 0) {
-      setError('Please enter a valid capacity value');
+    const capacityKLValue = parseFloat(capacityKL);
+    if (isNaN(capacityKLValue) || capacityKLValue < 0) {
+      setError('Masukkan nilai kapasitas yang valid');
       return;
     }
 
     setError(null);
 
     try {
+      // Convert from KL to liters for storage
+      const capacityInLiters = capacityKLValue * 1000;
+
       const tankCapacity: TankCapacity = {
         siteId: selectedSiteId,
         fuelType,
-        capacity: capacityValue,
+        capacity: capacityInLiters,
         lastUpdated: BigInt(Date.now()),
         updatedBy: identity.getPrincipal(),
       };
@@ -86,9 +94,12 @@ export default function TankCapacityPage() {
       handleCloseDialog();
     } catch (err: any) {
       console.error('Failed to update capacity:', err);
-      setError(err.message || 'Failed to update capacity');
+      setError(err.message || 'Gagal mengupdate kapasitas');
     }
   };
+
+  // Get fuel type options, including legacy value if editing existing record
+  const fuelTypeOptions = getFuelTypeOptions(editingCapacity?.fuelType);
 
   return (
     <div className="space-y-6">
@@ -107,7 +118,7 @@ export default function TankCapacityPage() {
               <TableRow>
                 <TableHead>Site</TableHead>
                 <TableHead>Jenis BBM</TableHead>
-                <TableHead>Kapasitas (L)</TableHead>
+                <TableHead>Kapasitas (KL)</TableHead>
                 <TableHead>Terakhir Diupdate</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
@@ -143,7 +154,7 @@ export default function TankCapacityPage() {
                         </TableCell>
                       )}
                       <TableCell>{cap.fuelType}</TableCell>
-                      <TableCell>{cap.capacity.toFixed(0)} L</TableCell>
+                      <TableCell>{(cap.capacity / 1000).toFixed(2)} KL</TableCell>
                       <TableCell>
                         {new Date(Number(cap.lastUpdated) / 1000000).toLocaleDateString('id-ID')}
                       </TableCell>
@@ -206,22 +217,24 @@ export default function TankCapacityPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Solar">Solar</SelectItem>
-                  <SelectItem value="Bensin">Bensin</SelectItem>
-                  <SelectItem value="Pertamax">Pertamax</SelectItem>
+                  {fuelTypeOptions.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="capacity">Kapasitas (L)</Label>
+              <Label htmlFor="capacity">Kapasitas (KL)</Label>
               <Input
                 id="capacity"
                 type="number"
                 step="0.01"
                 min="0"
-                value={capacity}
-                onChange={(e) => setCapacity(e.target.value)}
+                value={capacityKL}
+                onChange={(e) => setCapacityKL(e.target.value)}
                 disabled={updateCapacity.isPending}
               />
             </div>

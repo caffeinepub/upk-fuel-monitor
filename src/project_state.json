@@ -1,14 +1,16 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 7,
+  "projectStateVersion": 9,
   "summary": "Web monitoring BBM untuk UPK Papua & Papua Barat dengan dashboard KPI, grafik modern, tabel data modern, input/edit data BBM harian (PTT acuan per hari), serta pengelolaan kapasitas tangki yang dapat diedit.",
   "architectural_notes": [
-    "Site ID pada Manajemen Site/Unit perlu diubah dari format Principal/ID khusus menjadi string/kode bebas yang unik (mis. ULPLTD-WAENA)."
+    "Site ID pada Manajemen Site/Unit perlu diubah dari format Principal/ID khusus menjadi string/kode bebas yang unik (mis. ULPLTD-WAENA).",
+    "Standarisasi satuan kapasitas tangki menggunakan KL pada seluruh UI/perhitungan (pastikan konsisten dengan penyimpanan data & tampilan).",
+    "Jenis BBM harus dibatasi ke enumerasi terkontrol B0..B100 (step sesuai daftar yang disepakati) untuk input harian BBM."
   ],
   "known_issues": [
     "Saat ini kolom Site ID hanya menerima format Principal sehingga Site ID berbentuk teks (contoh: PLTMG-MPP-50MW) tidak bisa disimpan."
   ],
-  "isFixRequest": true,
+  "isFixRequest": false,
   "existing_features": [
     {
       "id": "feature-implement-internet-identity-login-and-gate-all-monitoring-features-behind-authentication",
@@ -129,6 +131,30 @@
         "REQ-20"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-update-the-fuel-type-jenis-bbm-dropdown-options-across-the-app-so-users-can-choose-only-biodiesel-blend-codes-b0-b30-b35-b40-and-every-blend-from-b50-up-to-b100-inclusive-apply-this-update-at-minimum-in-the-daily-fuel-input-edit-form-and-the-tank-capacity-edit-dialog",
+      "title": "Update the \"Fuel Type\" (\"Jenis BBM\") dropdown options across the app so users can choose only biodiesel blend codes: B0, B30, B35, B40, and every blend from B50 up to B100 (inclusive). Apply this update at minimum in the Daily Fuel Input/Edit form and the Tank Capacity edit dialog.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-remove-the-daily-stock-stock-harian-feature-from-the-daily-fuel-input-edit-ui-by-removing-the-daily-stock-input-field-and-any-related-ui-text-while-keeping-submissions-compatible-with-the-existing-backend-data-model-i-e-dailystock-still-gets-sent-as-a-number-defaulting-to-0",
+      "title": "Remove the \"Daily Stock\" (\"Stock Harian\") feature from the Daily Fuel Input/Edit UI by removing the Daily Stock input field and any related UI text, while keeping submissions compatible with the existing backend data model (i.e., dailyStock still gets sent as a number, defaulting to 0).",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-tank-capacity-page-to-use-kl-kl-as-the-displayed-and-entered-unit-for-tank-capacity-convert-between-kl-and-liters-internally-so-stored-values-and-calculations-remain-consistent-with-existing-data-backend-continues-to-store-numeric-capacity-values-as-is",
+      "title": "Update the Tank Capacity page to use kL (\"KL\") as the displayed and entered unit for tank capacity. Convert between kL and liters internally so stored values and calculations remain consistent with existing data (backend continues to store numeric capacity values as-is).",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -218,6 +244,24 @@
       "reqIds": [
         "REQ-18"
       ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Ubah pilihan Jenis BBM menjadi dropdown dengan opsi B0, B30, B35, B40, B50, ... hingga B100.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "Hapus menu/fitur \"Stock Harian\" dari navigasi/UI (tidak ditampilkan/diakses lagi).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Pada menu Kapasitas Tangki, gunakan satuan KL (kilo liter) untuk input dan tampilan kapasitas.",
+      "reqIds": [],
       "status": "pending"
     }
   ],

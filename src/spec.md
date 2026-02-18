@@ -1,13 +1,12 @@
 # Specification
 
 ## Summary
-**Goal:** Change Site ID across the application from a `Principal` to a free-text code (`Text`/`string`) while preserving existing data where applicable.
+**Goal:** Adjust fuel type selections, simplify Daily Fuel input by removing Daily Stock from the UI, and display/edit Tank Capacity in kL while keeping existing stored data compatible.
 
 **Planned changes:**
-- Update backend data model and storage to use `siteId : Text` (free-text code) for all site-related entities, including map keys and composite key logic.
-- Update backend canister APIs to accept/return `siteId : Text` for all relevant site, tank capacity, daily fuel record, PTT report, and status count methods.
-- Add conditional upgrade migration (only if existing stable state uses `Principal` site IDs) to convert stored `Principal` IDs to their textual representation so existing data remains accessible.
-- Update Sites / Units Management UI to treat Site ID as a free-text code: remove Principal parsing/validation, and update label/placeholder text in English.
-- Update React Query hooks and all frontend pages to use `siteId: string` end-to-end (queries, mutations, filters, routing params, and forms) without requiring `@dfinity/principal` for site selection.
+- Update the “Fuel Type / Jenis BBM” dropdown options across relevant screens to: B0, B30, B35, B40, and every blend from B50 through B100 (inclusive).
+- Ensure existing records with legacy fuel type strings (e.g., “Solar”, “Bensin”, “Pertamax”) still render safely in tables/reports/charts even though they are no longer selectable.
+- Remove the “Daily Stock / Stock Harian” input field and related UI text from the Daily Fuel Input/Edit form, while still submitting `dailyStock` as a numeric value defaulting to 0.
+- Update Tank Capacity page UI to show and edit capacity in kL (KL), converting to/from stored liters internally when loading and saving.
 
-**User-visible outcome:** Admins can create and manage sites using readable code-based Site IDs (e.g., `PLTMG-MPP-50MW`), and all site-based views (sites list, dashboard, charts, records, PTT, tank capacity, forms) continue to work with the new string Site IDs.
+**User-visible outcome:** Users can select only biodiesel blend fuel types, no longer see a Daily Stock input when entering daily fuel data, and can view/edit tank capacity in kL while existing data continues to display correctly.

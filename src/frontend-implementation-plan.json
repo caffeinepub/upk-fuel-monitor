@@ -1,70 +1,63 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Replace Principal-based Site IDs with free-text site codes across the frontend",
+  "title": "UPK Fuel Monitor: Biodiesel blend-only fuel types, remove Daily Stock input, and show Tank Capacity in kL",
   "requirements": [
     {
-      "id": "REQ-19",
-      "summary": "Update Sites / Units Management UI to use free-text Site ID codes (string) instead of Principals.",
+      "id": "REQ-21",
+      "summary": "Replace fuel type dropdown options with biodiesel blend codes (B0, B30, B35, B40, B50..B100) while keeping legacy values display-safe.",
       "acceptanceCriteria": [
-        "On `frontend/src/pages/SitesPage.tsx`, the Site ID field no longer validates via `Principal.fromText(...)` and no longer shows an error like \"Invalid Principal format\".",
-        "The Site ID label and placeholder are updated to reflect a free-text code (English user-facing text).",
-        "Creating a site with `siteId = \"PLTMG-MPP-50MW\"` succeeds end-to-end (UI -> backend -> refetch -> appears in list).",
-        "The sites table displays the full Site ID (or a sensible truncation with the full value accessible via tooltip/title), and does not assume Principal formatting."
+        "In DailyFuelFormPage, the fuel type Select no longer shows \"Solar\", \"Bensin\", or \"Pertamax\" and instead shows: B0, B30, B35, B40, and all values B50..B100 (inclusive).",
+        "In TankCapacityPage, the fuel type Select no longer shows \"Solar\", \"Bensin\", or \"Pertamax\" and instead shows: B0, B30, B35, B40, and all values B50..B100 (inclusive).",
+        "Existing records that already contain older fuelType strings (e.g., \"Solar\") can still be displayed in tables/reports/charts without runtime errors (even if they are not selectable anymore)."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/pages/SitesPage.tsx",
-          "operation": "modify",
-          "description": "Remove Principal-based parsing/validation and treat Site ID as a plain string code for create/edit/delete flows; update label + placeholder to English wording for site codes; update state types and handlers to use string site IDs; update table rendering to show either full code or a safe truncation with full value accessible via a tooltip/title attribute."
-        }
-      ]
-    },
-    {
-      "id": "REQ-20",
-      "summary": "Update React Query hooks and all frontend pages to use `string` site IDs end-to-end (no Principal usage for site selection).",
-      "acceptanceCriteria": [
-        "In `frontend/src/hooks/useQueries.ts`, site CRUD mutations accept `siteId: string` and call backend methods with `Text` site IDs.",
-        "Any hooks that fetch records by site (e.g., `useGetDailyFuelRecord`) accept `siteId: string | undefined` and use `string` in query keys.",
-        "Pages that select/filter by site (Dashboard/Charts/Records/Table/PTT/Daily Fuel Form/Tank Capacity) continue to work with the new string site IDs and do not import or require `@dfinity/principal` for site selection.",
-        "All TypeScript types generated/used for `DailyFuelRecord`, `TankCapacity`, and PTT request handling compile with `siteId` as `string`.",
-        "No user-facing text introduces non-English wording as part of this change."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/src/hooks/useQueries.ts",
-          "operation": "modify",
-          "description": "Refactor site-related query/mutation hook signatures and implementations to accept and pass `siteId: string` (not Principal); update `useGetDailyFuelRecord` to accept `siteId: string | undefined` and adjust query keys and actor calls accordingly; remove `@dfinity/principal` usage that was only for siteId handling."
-        },
-        {
-          "path": "frontend/src/pages/DashboardPage.tsx",
-          "operation": "modify",
-          "description": "Update site mapping and record processing to treat `siteId` as a string (remove `.toString()` assumptions and remove `@dfinity/principal` import/type usage tied to site identifiers)."
-        },
-        {
-          "path": "frontend/src/pages/ChartsPage.tsx",
-          "operation": "modify",
-          "description": "Update filtering and Select option values to use string site IDs directly (remove `.toString()` usage on `record.siteId` and on site IDs returned from `getAllSites`)."
-        },
-        {
-          "path": "frontend/src/pages/RecordsTablePage.tsx",
-          "operation": "modify",
-          "description": "Update site filtering, siteMap lookups, row keys, and navigation search params to use string site IDs directly (remove `.toString()` usage on `record.siteId` and on site IDs returned from `getAllSites`)."
-        },
-        {
-          "path": "frontend/src/pages/PTTReportPage.tsx",
-          "operation": "modify",
-          "description": "Update siteMap indexing and record-to-site lookups to use string `record.siteId` directly (remove `.toString()` assumptions)."
+          "path": "frontend/src/constants/fuelTypes.ts",
+          "operation": "create",
+          "description": "Add a single shared source of truth for biodiesel blend fuel type options: B0, B30, B35, B40, and all values B50..B100 (inclusive), plus helper(s) to (a) return the selectable list and (b) safely include a legacy current value for display when editing existing records."
         },
         {
           "path": "frontend/src/pages/DailyFuelFormPage.tsx",
           "operation": "modify",
-          "description": "Update the record fetch hook call to pass `siteId` as a string (no Principal parsing); ensure `DailyFuelRecord.siteId` is set to the selected site code string; remove `@dfinity/principal` usage for site selection."
+          "description": "Update the \"Jenis BBM\" Select to use the shared biodiesel blend options from frontend/src/constants/fuelTypes.ts; ensure the currently loaded value can still render if it is a legacy string by conditionally including it as a non-standard option for display-only editing continuity."
         },
         {
           "path": "frontend/src/pages/TankCapacityPage.tsx",
           "operation": "modify",
-          "description": "Update edit/add capacity flows so `TankCapacity.siteId` is treated as a string site code (remove Principal parsing and `.toString()` assumptions); remove `@dfinity/principal` usage for site selection."
+          "description": "Update the edit dialog \"Jenis BBM\" Select to use the shared biodiesel blend options from frontend/src/constants/fuelTypes.ts; ensure any existing capacity record with a legacy fuelType can still be displayed/edited without UI/runtime errors by conditionally including the current legacy value."
+        }
+      ]
+    },
+    {
+      "id": "REQ-22",
+      "summary": "Remove the Daily Stock input from the Daily Fuel Input/Edit UI while still submitting dailyStock as a numeric value defaulting to 0.",
+      "acceptanceCriteria": [
+        "The DailyFuelFormPage no longer renders an input labeled \"Stock Harian (L)\" (or equivalent).",
+        "When creating/updating a record from the DailyFuelFormPage, the payload still includes a numeric dailyStock value (0 if not otherwise set), so the backend canister continues to accept the record without schema changes."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/DailyFuelFormPage.tsx",
+          "operation": "modify",
+          "description": "Remove the \"Stock Harian (L)\" input and any related UI text; ensure form state always includes dailyStock as a number (default 0 for new records, and when loading existing records defensively merge/normalize so dailyStock is always present as a number before submit)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-23",
+      "summary": "Display and edit Tank Capacity in kL (KL) on the Tank Capacity page with conversion to/from stored liters during load/save.",
+      "acceptanceCriteria": [
+        "On TankCapacityPage, the capacity column header and values are shown in kL (KL), not liters (L).",
+        "In the TankCapacityPage edit dialog, the capacity label uses KL and the user enters capacity in kL.",
+        "When loading an existing TankCapacity record, the edit dialog shows capacity converted from stored liters to kL; when saving, the value is converted back from kL to liters before calling the update mutation.",
+        "No backend schema or Motoko type changes are required for this unit change."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/TankCapacityPage.tsx",
+          "operation": "modify",
+          "description": "Change TankCapacityPage UI to show capacity in KL: update table header and displayed values to liters/1000; update edit dialog label to KL; when opening the dialog, convert existing stored liters to KL for the input; when saving, convert entered KL back to liters before calling the update mutation. Keep all other volume fields and backend interactions unchanged."
         }
       ]
     }

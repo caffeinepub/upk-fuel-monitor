@@ -2,34 +2,11 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-update-the-sites-units-management-ui-to-treat-site-id-as-a-free-text-code-not-a-principal-remove-principal-parsing-validation-and-allow-codes-like-pltmg-mpp-50mw-to-be-created-and-stored",
-      "featureTitle": "Update the Sites / Units Management UI to treat Site ID as a free-text code (not a Principal): remove Principal parsing/validation and allow codes like `PLTMG-MPP-50MW` to be created and stored.",
+      "featureId": "feature-update-the-fuel-type-jenis-bbm-dropdown-options-across-the-app-so-users-can-choose-only-biodiesel-blend-codes-b0-b30-b35-b40-and-every-blend-from-b50-up-to-b100-inclusive-apply-this-update-at-minimum-in-the-daily-fuel-input-edit-form-and-the-tank-capacity-edit-dialog",
+      "featureTitle": "Update the \"Fuel Type\" (\"Jenis BBM\") dropdown options across the app so users can choose only biodiesel blend codes: B0, B30, B35, B40, and every blend from B50 up to B100 (inclusive). Apply this update at minimum in the Daily Fuel Input/Edit form and the Tank Capacity edit dialog.",
       "files": [
-        "frontend/src/pages/SitesPage.tsx"
-      ],
-      "components": [
-        "authorization@4.0.0",
-        "core-infrastructure@1.0.2",
-        "shadcn-ui@1.0.0",
-        "build-template-react@1.0.0",
-        "initial-app@1.0.0",
-        "github-export-icp-cli@1.0.0"
-      ],
-      "testIds": [
-        "REQ-19"
-      ],
-      "confidence": "high"
-    },
-    {
-      "featureId": "feature-update-react-query-hooks-and-all-frontend-pages-that-currently-use-principal-for-siteid-queries-mutations-filters-routing-params-and-forms-to-use-string-site-ids-end-to-end-matching-the-updated-backend-candid-types",
-      "featureTitle": "Update React Query hooks and all frontend pages that currently use `Principal` for `siteId` (queries, mutations, filters, routing params, and forms) to use `string` site IDs end-to-end, matching the updated backend candid types.",
-      "files": [
-        "frontend/src/hooks/useQueries.ts",
-        "frontend/src/pages/ChartsPage.tsx",
+        "frontend/src/constants/fuelTypes.ts",
         "frontend/src/pages/DailyFuelFormPage.tsx",
-        "frontend/src/pages/DashboardPage.tsx",
-        "frontend/src/pages/PTTReportPage.tsx",
-        "frontend/src/pages/RecordsTablePage.tsx",
         "frontend/src/pages/TankCapacityPage.tsx"
       ],
       "components": [
@@ -41,7 +18,45 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-20"
+        "REQ-21"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-remove-the-daily-stock-stock-harian-feature-from-the-daily-fuel-input-edit-ui-by-removing-the-daily-stock-input-field-and-any-related-ui-text-while-keeping-submissions-compatible-with-the-existing-backend-data-model-i-e-dailystock-still-gets-sent-as-a-number-defaulting-to-0",
+      "featureTitle": "Remove the \"Daily Stock\" (\"Stock Harian\") feature from the Daily Fuel Input/Edit UI by removing the Daily Stock input field and any related UI text, while keeping submissions compatible with the existing backend data model (i.e., dailyStock still gets sent as a number, defaulting to 0).",
+      "files": [
+        "frontend/src/pages/DailyFuelFormPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-22"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-the-tank-capacity-page-to-use-kl-kl-as-the-displayed-and-entered-unit-for-tank-capacity-convert-between-kl-and-liters-internally-so-stored-values-and-calculations-remain-consistent-with-existing-data-backend-continues-to-store-numeric-capacity-values-as-is",
+      "featureTitle": "Update the Tank Capacity page to use kL (\"KL\") as the displayed and entered unit for tank capacity. Convert between kL and liters internally so stored values and calculations remain consistent with existing data (backend continues to store numeric capacity values as-is).",
+      "files": [
+        "frontend/src/pages/TankCapacityPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-23"
       ],
       "confidence": "high"
     }

@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle, Save, ArrowLeft } from 'lucide-react';
 import { Principal } from '@dfinity/principal';
 import type { DailyFuelRecord, FuelData } from '../backend';
+import { getFuelTypeOptions } from '../constants/fuelTypes';
 
 export default function DailyFuelFormPage() {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ export default function DailyFuelFormPage() {
   const updateMutation = useUpdateDailyFuelRecord();
   
   const [formData, setFormData] = useState<FuelData>({
-    fuelType: 'Solar',
+    fuelType: 'B0',
     tankCapacity: 0,
     dailyStock: 0,
     dailyReceived: 0,
@@ -49,7 +50,12 @@ export default function DailyFuelFormPage() {
 
   useEffect(() => {
     if (existingRecord && existingRecord.fuelData.length > 0) {
-      setFormData(existingRecord.fuelData[0]);
+      const loadedData = existingRecord.fuelData[0];
+      // Ensure dailyStock is always a number
+      setFormData({
+        ...loadedData,
+        dailyStock: typeof loadedData.dailyStock === 'number' ? loadedData.dailyStock : 0,
+      });
       setInputPerson(existingRecord.inputPerson);
       setComments(existingRecord.comments);
     }
@@ -62,10 +68,16 @@ export default function DailyFuelFormPage() {
       return;
     }
 
+    // Ensure dailyStock is always included as a number
+    const recordData: FuelData = {
+      ...formData,
+      dailyStock: typeof formData.dailyStock === 'number' ? formData.dailyStock : 0,
+    };
+
     const record: DailyFuelRecord = {
       siteId: selectedSiteId,
       day,
-      fuelData: [formData],
+      fuelData: [recordData],
       inputPerson: inputPerson.trim(),
       inputStartTime: BigInt(Date.now()),
       comments: comments.trim(),
@@ -86,6 +98,9 @@ export default function DailyFuelFormPage() {
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
   const error = createMutation.error || updateMutation.error;
+
+  // Get fuel type options, including legacy value if editing existing record
+  const fuelTypeOptions = getFuelTypeOptions(formData.fuelType);
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -163,9 +178,11 @@ export default function DailyFuelFormPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Solar">Solar</SelectItem>
-                    <SelectItem value="Bensin">Bensin</SelectItem>
-                    <SelectItem value="Pertamax">Pertamax</SelectItem>
+                    {fuelTypeOptions.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {type}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -178,7 +195,7 @@ export default function DailyFuelFormPage() {
             <CardTitle>Data Stock & Kapasitas</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="tankCapacity">Kapasitas Tangki (L) *</Label>
                 <Input
@@ -201,17 +218,6 @@ export default function DailyFuelFormPage() {
                   value={formData.totalStock}
                   onChange={(e) => setFormData({ ...formData, totalStock: parseFloat(e.target.value) || 0 })}
                   required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="dailyStock">Stock Harian (L)</Label>
-                <Input
-                  id="dailyStock"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={formData.dailyStock}
-                  onChange={(e) => setFormData({ ...formData, dailyStock: parseFloat(e.target.value) || 0 })}
                 />
               </div>
             </div>

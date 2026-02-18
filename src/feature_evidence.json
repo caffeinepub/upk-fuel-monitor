@@ -1,0 +1,83 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-add-a-new-sites-units-management-route-and-page-that-allows-an-authenticated-admin-to-view-the-list-of-sites-and-perform-crud-create-edit-delete-operations-from-the-ui",
+      "featureTitle": "Add a new Sites/Units management route and page that allows an authenticated admin to view the list of sites and perform CRUD (create, edit, delete) operations from the UI.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/pages/SitesPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-12"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-new-navigation-menu-item-in-the-main-appshell-header-navigation-that-links-to-the-sites-units-management-page",
+      "featureTitle": "Add a new navigation menu item in the main AppShell header navigation that links to the Sites/Units management page.",
+      "files": [
+        "frontend/src/components/layout/AppShell.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-13"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-react-query-mutations-for-site-crud-and-wire-them-into-the-sites-units-management-ui-using-the-existing-backend-canister-methods-createsite-siteid-site-updatesite-siteid-site-and-deletesite-siteid",
+      "featureTitle": "Implement React Query mutations for site CRUD and wire them into the Sites/Units management UI using the existing backend canister methods createSite(siteId, site), updateSite(siteId, site), and deleteSite(siteId).",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/SitesPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-14"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-basic-form-validation-and-safe-delete-confirmation-for-site-management-operations",
+      "featureTitle": "Add basic form validation and safe-delete confirmation for site management operations.",
+      "files": [
+        "frontend/src/pages/SitesPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-15"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-18T05:09:25.193Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 4,
+    "implemented": 4,
+    "items": [
+      {
+        "id": "REQ-12",
+        "summary": "Add a new Sites/Units management route and page that allows an authenticated admin to view the list of sites and perform CRUD (create, edit, delete) operations from the UI.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/SitesPage.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/SitesPage.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-13",
+        "summary": "Add a new navigation menu item in the main AppShell header navigation that links to the Sites/Units management page.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/layout/AppShell.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/layout/AppShell.tsx"
+        ]
+      },
+      {
+        "id": "REQ-14",
+        "summary": "Implement React Query mutations for site CRUD and wire them into the Sites/Units management UI using the existing backend canister methods createSite(siteId, site), updateSite(siteId, site), and deleteSite(siteId).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/SitesPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/SitesPage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-15",
+        "summary": "Add basic form validation and safe-delete confirmation for site management operations.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/SitesPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/SitesPage.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "build-request.json",
+    "build-template/README.md",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/App.tsx",
+    "frontend/src/components/layout/AppShell.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/SitesPage.tsx",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

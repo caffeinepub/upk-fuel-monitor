@@ -1,0 +1,112 @@
+{
+  "kind": "build_request",
+  "title": "Add Sites/Units management menu and CRUD page",
+  "projectName": "UPK Fuel Monitor",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-12",
+      "text": "Add a new Sites/Units management route and page that allows an authenticated admin to view the list of sites and perform CRUD (create, edit, delete) operations from the UI.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6",
+          "msg-9"
+        ],
+        "quotes": [
+          "SEMPURNAKAN PEMANBAHAN MENU SITE DAN ITEM YANG LAIN AGAR DAPAT DI EDIT",
+          "YA"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A new route (e.g. \"/sites\") is registered in the TanStack Router so it renders a new Sites management page component.",
+        "The Sites management page displays a table of all sites using the existing getAllSites query (show at least: Site ID/Principal, siteName, address, region, isActive).",
+        "The page provides actions to Add, Edit, and Delete a site via dialogs/modals using shadcn UI components.",
+        "All user-facing strings introduced by this feature (menu label, headings, button labels, empty states, validation messages) are in English."
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "text": "Add a new navigation menu item in the main AppShell header navigation that links to the Sites/Units management page.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6",
+          "msg-9"
+        ],
+        "quotes": [
+          "SEMPURNAKAN PEMANBAHAN MENU SITE DAN ITEM YANG LAIN AGAR DAPAT DI EDIT",
+          "YA"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The AppShell nav includes a new item that navigates to the Sites page on desktop and mobile menus.",
+        "The nav item has an icon consistent with existing nav items (lucide-react) and uses an English label (e.g., \"Sites / Units\").",
+        "Active route styling works the same way as other nav items."
+      ]
+    },
+    {
+      "id": "REQ-14",
+      "text": "Implement React Query mutations for site CRUD and wire them into the Sites/Units management UI using the existing backend canister methods createSite(siteId, site), updateSite(siteId, site), and deleteSite(siteId).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "SEMPURNAKAN PEMANBAHAN MENU SITE DAN ITEM YANG LAIN AGAR DAPAT DI EDIT"
+        ]
+      },
+      "acceptanceCriteria": [
+        "frontend/src/hooks/useQueries.ts includes new mutation hooks for createSite, updateSite, and deleteSite (in addition to the existing useGetAllSites).",
+        "After any successful create/update/delete mutation, the sites query is invalidated/refetched so the table updates without a manual refresh.",
+        "The create/edit form collects exactly these Site fields: siteName, address, region, isActive, and also collects a Site ID value as a Principal text input required by the backend API.",
+        "Mutation errors (including unauthorized/admin-only errors) are shown to the user in the UI in English."
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "text": "Add basic form validation and safe-delete confirmation for site management operations.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "SEMPURNAKAN PEMANBAHAN MENU SITE DAN ITEM YANG LAIN AGAR DAPAT DI EDIT"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Create/Edit form validates required fields (at minimum: Site ID, siteName) and prevents submission when invalid.",
+        "Site ID input validates that it can be parsed as a Principal before calling the backend.",
+        "Delete action requires an explicit confirmation step (dialog) before calling deleteSite.",
+        "Canceling dialogs does not mutate data and restores the page to its prior state."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not edit any files under frontend/src/components/ui (shadcn UI sources must be composed, not modified).",
+    "Do not edit immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx.",
+    "Backend must remain single-actor architecture; only add backend changes if strictly necessary for the requested Sites CRUD UI.",
+    "Use English for any new user-facing text added as part of this build request."
+  ],
+  "nonGoals": [
+    "Rewriting existing Indonesian UI text across the app into English.",
+    "Implementing a full admin/role management UI (grant/revoke admin, user invitations, etc.).",
+    "Changing backend data models or replacing Principal-based Site IDs with a different ID scheme."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

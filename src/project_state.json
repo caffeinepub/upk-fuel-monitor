@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 5,
+  "summary": "Web monitoring BBM untuk UPK Papua & Papua Barat dengan dashboard KPI, grafik modern, tabel data modern, input/edit data BBM harian (PTT acuan per hari), serta pengelolaan kapasitas tangki yang dapat diedit.",
+  "architectural_notes": [],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-implement-internet-identity-login-and-gate-all-monitoring-features-behind-authentication",
+      "title": "Implement Internet Identity login and gate all monitoring features behind authentication.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-dashboard-ui-that-displays-the-kpi-tiles-and-a-list-of-sites-currently-in-critical-and-warning-condition-and-show-the-current-date-time-in-wit-day-month-year",
+      "title": "Add dashboard UI that displays the KPI tiles and a list of sites currently in Critical and Warning condition, and show the current date/time in WIT (day, month, year).",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-a-modern-charting-section-with-multiple-charts-based-on-daily-data-e-g-stock-trend-over-time-status-distribution-hop-trend-with-filters-for-date-range-and-site",
+      "title": "Provide a modern charting section with multiple charts based on daily data (e.g., stock trend over time, status distribution, HOP trend), with filters for date range and site.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-modern-data-table-page-that-lists-daily-fuel-records-with-sorting-searching-and-filtering-by-site-and-date-and-supports-opening-a-record-to-edit",
+      "title": "Create a modern data table page that lists daily fuel records with sorting, searching, and filtering (by site and date), and supports opening a record to edit.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-daily-fuel-input-edit-workflow-a-form-to-create-or-update-per-site-daily-bbm-data-including-validation-and-confirmation-and-reflecting-changes-in-dashboard-charts-tables",
+      "title": "Implement a Daily Fuel Input/Edit workflow: a form to create or update per-site daily BBM data, including validation and confirmation, and reflecting changes in dashboard/charts/tables.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-daily-ptt-view-report-based-on-per-day-data-that-can-be-generated-for-a-selected-date-and-exported-print-friendly-and-csv",
+      "title": "Implement a Daily PTT view/report based on per-day data that can be generated for a selected date and exported (print-friendly and CSV).",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-tank-capacity-management-page-where-users-can-view-and-edit-tank-capacity-per-site-with-changes-affecting-availability-status-calculations-app-wide",
+      "title": "Add a Tank Capacity management page where users can view and edit tank capacity per site, with changes affecting availability/status calculations app-wide.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-cohesive-modern-ui-theme-colors-typography-spacing-and-component-styling-consistently-across-dashboard-charts-tables-and-forms-avoid-blue-purple-as-primary-accents",
+      "title": "Apply a cohesive, modern UI theme (colors, typography, spacing, and component styling) consistently across dashboard, charts, tables, and forms (avoid blue/purple as primary accents).",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-generated-static-image-assets-logo-subtle-dashboard-background-and-render-them-in-the-ui-store-in-frontend-public-assets-generated",
+      "title": "Add generated static image assets (logo + subtle dashboard background) and render them in the UI (store in frontend/public/assets/generated).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-new-sites-units-management-route-and-page-that-allows-an-authenticated-admin-to-view-the-list-of-sites-and-perform-crud-create-edit-delete-operations-from-the-ui",
+      "title": "Add a new Sites/Units management route and page that allows an authenticated admin to view the list of sites and perform CRUD (create, edit, delete) operations from the UI.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-new-navigation-menu-item-in-the-main-appshell-header-navigation-that-links-to-the-sites-units-management-page",
+      "title": "Add a new navigation menu item in the main AppShell header navigation that links to the Sites/Units management page.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-react-query-mutations-for-site-crud-and-wire-them-into-the-sites-units-management-ui-using-the-existing-backend-canister-methods-createsite-siteid-site-updatesite-siteid-site-and-deletesite-siteid",
+      "title": "Implement React Query mutations for site CRUD and wire them into the Sites/Units management UI using the existing backend canister methods createSite(siteId, site), updateSite(siteId, site), and deleteSite(siteId).",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-basic-form-validation-and-safe-delete-confirmation-for-site-management-operations",
+      "title": "Add basic form validation and safe-delete confirmation for site management operations.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Dashboard menampilkan KPI (total stock BBM, total site, rata-rata HOP, rata-rata ketersediaan tangki, kondisi kritis/aman/waspada, unit off) + daftar site kondisi kritis & waspada, serta timestamp WIT (hari/bulan/tahun)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Menu input & edit data BBM per hari",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Grafik/visualisasi data dengan tampilan modern",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Tabel data dengan tampilan modern",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "PTT dengan acuan data per hari",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Data kapasitas tangki yang bisa diedit",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Create backend data models and CRUD APIs for: (1) Sites/units, (2) Tank capacity per site (editable), and (3) Daily fuel records per site (create/edit per day).",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Compute and expose dashboard KPI aggregates from stored data: total fuel stock, total sites, average HOP, average tank availability, counts of critical/safe/warning conditions, and count of units marked off.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Tambahkan menu/halaman Manajemen Site/Unit di UI (AppShell + SitesPage) untuk CRUD data site: list tabel, tambah/edit/hapus, form (nama, alamat, region, aktif/non-aktif) terhubung ke API create/update/delete/getAllSites.",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "projectName": "UPK Fuel Monitor",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

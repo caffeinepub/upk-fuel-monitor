@@ -1,0 +1,59 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-18T05:09:25.190Z",
+  "summary": "The diff adds a new /sites route, a new SitesPage, a new nav item linking to it (desktop + mobile), and React Query mutations for create/update/delete with cache invalidation. The SitesPage includes form state and validation (including Principal parsing) and uses shadcn Dialog/AlertDialog components, but key CRUD wiring/details (table columns, submit/delete handlers, and user-visible error rendering) are truncated and cannot be fully verified from the provided diff excerpt.",
+  "missing_requirements": [
+    {
+      "id": "REQ-12",
+      "requirement": "Sites management page displays a table of all sites using getAllSites and shows at least: Site ID/Principal, siteName, address, region, isActive.",
+      "reason": "SitesPage imports Table components and fetches sites via useGetAllSites(), but the rendered table and its columns are not visible in the provided truncated file excerpt, so the required displayed fields cannot be confirmed.",
+      "evidence": [
+        "frontend/src/pages/SitesPage.tsx (truncated)"
+      ]
+    },
+    {
+      "id": "REQ-12",
+      "requirement": "Provide Add, Edit, and Delete actions via dialogs/modals using shadcn UI components.",
+      "reason": "Dialog/AlertDialog imports and open/close handlers are present, but the actual rendered action buttons and dialog contents/footers (including wiring to mutations) are in truncated sections, so full CRUD UI actions cannot be confirmed.",
+      "evidence": [
+        "frontend/src/pages/SitesPage.tsx (truncated)"
+      ]
+    },
+    {
+      "id": "REQ-14",
+      "requirement": "Wire createSite/updateSite/deleteSite mutations into the UI and show mutation errors (including unauthorized/admin-only errors) to the user in English.",
+      "reason": "Mutation hooks are implemented in useQueries.ts and SitesPage stores mutationError state, but the actual mutation invocation and UI error display are in truncated content (handleSubmit is cut off), so error surfacing and full wiring cannot be verified.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/SitesPage.tsx (truncated)"
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "requirement": "Delete action requires an explicit confirmation step (dialog) before calling deleteSite; canceling does not mutate and restores prior state.",
+      "reason": "AlertDialog imports and delete dialog open/close state exist, but the actual confirmation action handler calling deleteSite (and cancel behavior) is not visible due to truncation, so safe-delete confirmation flow cannot be fully confirmed.",
+      "evidence": [
+        "frontend/src/pages/SitesPage.tsx (truncated)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Site CRUD mutations also invalidate dashboard KPIs (and delete additionally invalidates dailyFuelRecords) beyond just refetching the sites list.",
+      "reason": "REQ-14 only requires invalidating/refetching the sites query so the table updates; additional invalidations are extra behavior not requested.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts"
+      ]
+    }
+  ],
+  "confidence": 0.58,
+  "changed_files": [
+    "frontend-file-summaries.txt",
+    "frontend/src/App.tsx",
+    "frontend/src/components/layout/AppShell.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/SitesPage.tsx",
+    "project_state.json"
+  ]
+}

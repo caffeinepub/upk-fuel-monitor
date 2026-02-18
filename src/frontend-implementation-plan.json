@@ -1,0 +1,84 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Sites / Units management route, navigation, and CRUD UI",
+  "requirements": [
+    {
+      "id": "REQ-12",
+      "summary": "Add a new admin-only Sites / Units management route and page with a table of sites and CRUD actions via dialogs.",
+      "acceptanceCriteria": [
+        "A new route (e.g. \"/sites\") is registered in the TanStack Router so it renders a new Sites management page component.",
+        "The Sites management page displays a table of all sites using the existing getAllSites query (show at least: Site ID/Principal, siteName, address, region, isActive).",
+        "The page provides actions to Add, Edit, and Delete a site via dialogs/modals using shadcn UI components.",
+        "All user-facing strings introduced by this feature (menu label, headings, button labels, empty states, validation messages) are in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/SitesPage.tsx",
+          "operation": "create",
+          "description": "Create the Sites / Units management page UI: fetch and display all sites in a shadcn-ui Table; include Add/Edit/Delete actions that open shadcn-ui Dialogs; gate the page to authenticated admins by checking admin status (show an English access-denied state for non-admins). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Register a new TanStack Router route for \"/sites\" that renders the new SitesPage component (ensure the page is reachable via routing)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "summary": "Add a new AppShell navigation item that links to the Sites / Units management page on desktop and mobile menus.",
+      "acceptanceCriteria": [
+        "The AppShell nav includes a new item that navigates to the Sites page on desktop and mobile menus.",
+        "The nav item has an icon consistent with existing nav items (lucide-react) and uses an English label (e.g., \"Sites / Units\").",
+        "Active route styling works the same way as other nav items."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/layout/AppShell.tsx",
+          "operation": "modify",
+          "description": "Add a new navItems entry for \"/sites\" with an English label (e.g., \"Sites / Units\") and a lucide-react icon consistent with existing items; ensure it appears in both desktop and mobile nav and uses the existing active-route styling behavior."
+        }
+      ]
+    },
+    {
+      "id": "REQ-14",
+      "summary": "Implement React Query mutations for create/update/delete site and wire them into the Sites / Units management dialogs with query invalidation and error display.",
+      "acceptanceCriteria": [
+        "frontend/src/hooks/useQueries.ts includes new mutation hooks for createSite, updateSite, and deleteSite (in addition to the existing useGetAllSites).",
+        "After any successful create/update/delete mutation, the sites query is invalidated/refetched so the table updates without a manual refresh.",
+        "The create/edit form collects exactly these Site fields: siteName, address, region, isActive, and also collects a Site ID value as a Principal text input required by the backend API.",
+        "Mutation errors (including unauthorized/admin-only errors) are shown to the user in the UI in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add React Query mutation hooks for createSite(siteId, site), updateSite(siteId, site), and deleteSite(siteId) using the existing actor methods; invalidate/refetch the ['sites'] query (and any other dependent queries already used elsewhere, if appropriate) on success; add a small query hook for admin status (e.g., isCallerAdmin/getCallerUserRole) to support UI gating."
+        },
+        {
+          "path": "frontend/src/pages/SitesPage.tsx",
+          "operation": "modify",
+          "description": "Wire the new site CRUD mutation hooks into the page dialogs: submit create/edit with the exact Site fields plus a Site ID Principal text input; show mutation errors (including unauthorized/admin-only) to users in English using existing shadcn-ui feedback components (e.g., Alert). Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "summary": "Add basic form validation (including Principal parsing) and safe-delete confirmation for site CRUD dialogs, ensuring cancel does not mutate state.",
+      "acceptanceCriteria": [
+        "Create/Edit form validates required fields (at minimum: Site ID, siteName) and prevents submission when invalid.",
+        "Site ID input validates that it can be parsed as a Principal before calling the backend.",
+        "Delete action requires an explicit confirmation step (dialog) before calling deleteSite.",
+        "Canceling dialogs does not mutate data and restores the page to its prior state."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/SitesPage.tsx",
+          "operation": "modify",
+          "description": "Implement dialog-level validation for required fields (Site ID and siteName at minimum), Principal parsing/validation (do not call mutations when invalid), and an explicit delete confirmation dialog; ensure closing/canceling dialogs resets local form state and does not trigger any mutation. Verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

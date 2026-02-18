@@ -119,19 +119,19 @@ export interface DailyFuelRecord {
     inputStartTime: bigint;
     createdBy: Principal;
     fuelData: Array<FuelData>;
-    siteId: Principal;
+    siteId: string;
     comments: string;
 }
 export interface TankCapacity {
     lastUpdated: bigint;
     updatedBy: Principal;
     fuelType: string;
-    siteId: Principal;
+    siteId: string;
     capacity: number;
 }
 export interface DailyPTTReportRequest {
     day: string;
-    siteId: Principal;
+    siteId: string;
 }
 export interface UserProfile {
     name: string;
@@ -147,16 +147,16 @@ export interface backendInterface {
     _initializeAccessControlWithSecret(userSecret: string): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     createDailyFuelRecord(record: DailyFuelRecord): Promise<void>;
-    createSite(siteId: Principal, site: Site): Promise<void>;
-    deleteSite(siteId: Principal): Promise<void>;
+    createSite(siteId: string, site: Site): Promise<void>;
+    deleteSite(siteId: string): Promise<void>;
     getAllDailyFuelRecords(): Promise<Array<DailyFuelRecord>>;
-    getAllSites(): Promise<Array<[Principal, Site]>>;
+    getAllSites(): Promise<Array<[string, Site]>>;
     getAllTankCapacities(): Promise<Array<[string, TankCapacity]>>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
     getConcatenatedInputStockTimes(day: string): Promise<string>;
-    getDailyFuelRecord(siteId: Principal, day: string): Promise<DailyFuelRecord | null>;
-    getDailyFuelRecordsForSite(siteId: Principal): Promise<Array<DailyFuelRecord>>;
+    getDailyFuelRecord(siteId: string, day: string): Promise<DailyFuelRecord | null>;
+    getDailyFuelRecordsForSite(siteId: string): Promise<Array<DailyFuelRecord>>;
     getDailyPTTReport(request: DailyPTTReportRequest): Promise<DailyFuelRecord | null>;
     getDashboardKPIs(): Promise<{
         warningCount: bigint;
@@ -169,19 +169,19 @@ export interface backendInterface {
         totalFuelStock: number;
         activeSites: bigint;
     }>;
-    getSite(siteId: Principal): Promise<Site | null>;
-    getStatusCategoryCounts(siteId: Principal): Promise<{
+    getSite(siteId: string): Promise<Site | null>;
+    getStatusCategoryCounts(siteId: string): Promise<{
         warning: bigint;
         safe: bigint;
         critical: bigint;
     }>;
-    getTankCapacitiesForSite(siteId: Principal): Promise<Array<TankCapacity>>;
-    getTankCapacity(siteId: Principal, fuelType: string): Promise<TankCapacity | null>;
+    getTankCapacitiesForSite(siteId: string): Promise<Array<TankCapacity>>;
+    getTankCapacity(siteId: string, fuelType: string): Promise<TankCapacity | null>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     updateDailyFuelRecord(record: DailyFuelRecord): Promise<void>;
-    updateSite(siteId: Principal, site: Site): Promise<void>;
+    updateSite(siteId: string, site: Site): Promise<void>;
     updateTankCapacity(capacity: TankCapacity): Promise<void>;
 }
 import type { DailyFuelRecord as _DailyFuelRecord, Site as _Site, TankCapacity as _TankCapacity, UserProfile as _UserProfile, UserRole as _UserRole } from "./declarations/backend.did.d.ts";
@@ -229,7 +229,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async createSite(arg0: Principal, arg1: Site): Promise<void> {
+    async createSite(arg0: string, arg1: Site): Promise<void> {
         if (this.processError) {
             try {
                 const result = await this.actor.createSite(arg0, arg1);
@@ -243,7 +243,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async deleteSite(arg0: Principal): Promise<void> {
+    async deleteSite(arg0: string): Promise<void> {
         if (this.processError) {
             try {
                 const result = await this.actor.deleteSite(arg0);
@@ -271,7 +271,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async getAllSites(): Promise<Array<[Principal, Site]>> {
+    async getAllSites(): Promise<Array<[string, Site]>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getAllSites();
@@ -341,7 +341,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async getDailyFuelRecord(arg0: Principal, arg1: string): Promise<DailyFuelRecord | null> {
+    async getDailyFuelRecord(arg0: string, arg1: string): Promise<DailyFuelRecord | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getDailyFuelRecord(arg0, arg1);
@@ -355,7 +355,7 @@ export class Backend implements backendInterface {
             return from_candid_opt_n6(this._uploadFile, this._downloadFile, result);
         }
     }
-    async getDailyFuelRecordsForSite(arg0: Principal): Promise<Array<DailyFuelRecord>> {
+    async getDailyFuelRecordsForSite(arg0: string): Promise<Array<DailyFuelRecord>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getDailyFuelRecordsForSite(arg0);
@@ -407,7 +407,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async getSite(arg0: Principal): Promise<Site | null> {
+    async getSite(arg0: string): Promise<Site | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getSite(arg0);
@@ -421,7 +421,7 @@ export class Backend implements backendInterface {
             return from_candid_opt_n7(this._uploadFile, this._downloadFile, result);
         }
     }
-    async getStatusCategoryCounts(arg0: Principal): Promise<{
+    async getStatusCategoryCounts(arg0: string): Promise<{
         warning: bigint;
         safe: bigint;
         critical: bigint;
@@ -439,7 +439,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async getTankCapacitiesForSite(arg0: Principal): Promise<Array<TankCapacity>> {
+    async getTankCapacitiesForSite(arg0: string): Promise<Array<TankCapacity>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getTankCapacitiesForSite(arg0);
@@ -453,7 +453,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async getTankCapacity(arg0: Principal, arg1: string): Promise<TankCapacity | null> {
+    async getTankCapacity(arg0: string, arg1: string): Promise<TankCapacity | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getTankCapacity(arg0, arg1);
@@ -523,7 +523,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async updateSite(arg0: Principal, arg1: Site): Promise<void> {
+    async updateSite(arg0: string, arg1: Site): Promise<void> {
         if (this.processError) {
             try {
                 const result = await this.actor.updateSite(arg0, arg1);

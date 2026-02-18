@@ -6,7 +6,6 @@ import { AlertCircle, AlertTriangle, CheckCircle, Droplet, Building2, Clock, Gau
 import { formatWITDateTime } from '../utils/timezones';
 import { useMemo } from 'react';
 import type { DailyFuelRecord, Site } from '../backend';
-import { Principal } from '@dfinity/principal';
 
 export default function DashboardPage() {
   const { data: kpis, isLoading: kpisLoading } = useGetDashboardKPIs();
@@ -16,20 +15,20 @@ export default function DashboardPage() {
   const { criticalSites, warningSites } = useMemo(() => {
     if (!sites || !records) return { criticalSites: [], warningSites: [] };
 
-    const siteMap = new Map(sites.map(([id, site]) => [id.toString(), { id, ...site }]));
+    const siteMap = new Map(sites.map(([id, site]) => [id, { id, ...site }]));
     const latestRecords = new Map<string, DailyFuelRecord>();
 
     // Get latest record per site
     records.forEach((record) => {
-      const siteId = record.siteId.toString();
+      const siteId = record.siteId;
       const existing = latestRecords.get(siteId);
       if (!existing || record.day > existing.day) {
         latestRecords.set(siteId, record);
       }
     });
 
-    const critical: Array<{ site: Site & { id: Principal }; record: DailyFuelRecord; availability: number }> = [];
-    const warning: Array<{ site: Site & { id: Principal }; record: DailyFuelRecord; availability: number }> = [];
+    const critical: Array<{ site: Site & { id: string }; record: DailyFuelRecord; availability: number }> = [];
+    const warning: Array<{ site: Site & { id: string }; record: DailyFuelRecord; availability: number }> = [];
 
     latestRecords.forEach((record, siteId) => {
       const site = siteMap.get(siteId);

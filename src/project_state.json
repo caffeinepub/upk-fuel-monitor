@@ -1,10 +1,14 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 5,
+  "projectStateVersion": 7,
   "summary": "Web monitoring BBM untuk UPK Papua & Papua Barat dengan dashboard KPI, grafik modern, tabel data modern, input/edit data BBM harian (PTT acuan per hari), serta pengelolaan kapasitas tangki yang dapat diedit.",
-  "architectural_notes": [],
-  "known_issues": [],
-  "isFixRequest": false,
+  "architectural_notes": [
+    "Site ID pada Manajemen Site/Unit perlu diubah dari format Principal/ID khusus menjadi string/kode bebas yang unik (mis. ULPLTD-WAENA)."
+  ],
+  "known_issues": [
+    "Saat ini kolom Site ID hanya menerima format Principal sehingga Site ID berbentuk teks (contoh: PLTMG-MPP-50MW) tidak bisa disimpan."
+  ],
+  "isFixRequest": true,
   "existing_features": [
     {
       "id": "feature-implement-internet-identity-login-and-gate-all-monitoring-features-behind-authentication",
@@ -109,6 +113,22 @@
         "REQ-15"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-update-the-sites-units-management-ui-to-treat-site-id-as-a-free-text-code-not-a-principal-remove-principal-parsing-validation-and-allow-codes-like-pltmg-mpp-50mw-to-be-created-and-stored",
+      "title": "Update the Sites / Units Management UI to treat Site ID as a free-text code (not a Principal): remove Principal parsing/validation and allow codes like `PLTMG-MPP-50MW` to be created and stored.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-react-query-hooks-and-all-frontend-pages-that-currently-use-principal-for-siteid-queries-mutations-filters-routing-params-and-forms-to-use-string-site-ids-end-to-end-matching-the-updated-backend-candid-types",
+      "title": "Update React Query hooks and all frontend pages that currently use `Principal` for `siteId` (queries, mutations, filters, routing params, and forms) to use `string` site IDs end-to-end, matching the updated backend candid types.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -168,6 +188,36 @@
       "id": "AR-10",
       "summary": "Tambahkan menu/halaman Manajemen Site/Unit di UI (AppShell + SitesPage) untuk CRUD data site: list tabel, tambah/edit/hapus, form (nama, alamat, region, aktif/non-aktif) terhubung ke API create/update/delete/getAllSites.",
       "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Ubah validasi/tipe field Site ID agar menerima teks/kode bebas (mis. ULPLTD-WAENA, PLTD-ARSO, PLTMG-MPP-50MW) bukan format Principal saja, sehingga user bisa input Site ID dengan mudah di Manajemen Site/Unit.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Update the backend data model so `siteId` is a `Text` (free-text code such as `ULPLTD-WAENA`, `PLTD-ARSO`, `PLTMG-MPP-50MW`) instead of `Principal` for all site-related entities (Sites, TankCapacity, DailyFuelRecord, DailyPTTReportRequest) and all related storage keys and lookups.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Update backend canister APIs that currently accept/return `siteId : Principal` to accept/return `siteId : Text`, including at minimum: `createSite`, `updateSite`, `deleteSite`, `getSite`, `getAllSites`, `getTankCapacity`, `getTankCapacitiesForSite`, `getDailyFuelRecord`, `getDailyFuelRecordsForSite`, `getDailyPTTReport`, and `getStatusCategoryCounts`.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Add upgrade safety: if the canister currently persists any existing state that uses `Principal` site IDs, provide a conditional migration in `backend/migration.mo` to convert existing siteId keys/fields to `Text` using `Principal.toText()` so existing data continues to work after upgrade.",
+      "reqIds": [
+        "REQ-18"
+      ],
       "status": "pending"
     }
   ],

@@ -22,7 +22,7 @@ export default function RecordsTablePage() {
 
   const siteMap = useMemo(() => {
     if (!sites) return new Map();
-    return new Map(sites.map(([id, site]) => [id.toString(), site.siteName]));
+    return new Map(sites.map(([id, site]) => [id, site.siteName]));
   }, [sites]);
 
   const filteredAndSortedRecords = useMemo(() => {
@@ -31,12 +31,12 @@ export default function RecordsTablePage() {
     let filtered = records;
     
     if (selectedSite !== 'all') {
-      filtered = filtered.filter(r => r.siteId.toString() === selectedSite);
+      filtered = filtered.filter(r => r.siteId === selectedSite);
     }
     
     if (searchTerm) {
       filtered = filtered.filter(r => {
-        const siteName = siteMap.get(r.siteId.toString()) || '';
+        const siteName = siteMap.get(r.siteId) || '';
         return siteName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                r.day.includes(searchTerm);
       });
@@ -112,7 +112,7 @@ export default function RecordsTablePage() {
                 <SelectContent>
                   <SelectItem value="all">Semua Site</SelectItem>
                   {sites?.map(([id, site]) => (
-                    <SelectItem key={id.toString()} value={id.toString()}>
+                    <SelectItem key={id} value={id}>
                       {site.siteName}
                     </SelectItem>
                   ))}
@@ -182,7 +182,7 @@ export default function RecordsTablePage() {
                   </TableRow>
                 ) : (
                   filteredAndSortedRecords.map((record) => {
-                    const siteName = siteMap.get(record.siteId.toString()) || 'Unknown';
+                    const siteName = siteMap.get(record.siteId) || 'Unknown';
                     const fuel = record.fuelData[0];
                     const availability = fuel?.tankCapacity > 0 
                       ? (fuel.totalStock / fuel.tankCapacity) * 100 
@@ -190,7 +190,7 @@ export default function RecordsTablePage() {
                     const status = getStatus(availability);
                     
                     return (
-                      <TableRow key={`${record.siteId.toString()}-${record.day}`}>
+                      <TableRow key={`${record.siteId}-${record.day}`}>
                         <TableCell className="font-medium">{record.day}</TableCell>
                         <TableCell>{siteName}</TableCell>
                         <TableCell>{fuel?.fuelType || '-'}</TableCell>
@@ -213,7 +213,7 @@ export default function RecordsTablePage() {
                             onClick={() => navigate({ 
                               to: '/input',
                               search: { 
-                                siteId: record.siteId.toString(),
+                                siteId: record.siteId,
                                 day: record.day 
                               } 
                             })}

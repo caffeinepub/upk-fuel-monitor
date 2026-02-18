@@ -20,7 +20,7 @@ export default function ChartsPage() {
     let filtered = records;
     
     if (selectedSite !== 'all') {
-      filtered = filtered.filter(r => r.siteId.toString() === selectedSite);
+      filtered = filtered.filter(r => r.siteId === selectedSite);
     }
     
     if (startDate) {
@@ -102,7 +102,7 @@ export default function ChartsPage() {
                 <SelectContent>
                   <SelectItem value="all">Semua Site</SelectItem>
                   {sites?.map(([id, site]) => (
-                    <SelectItem key={id.toString()} value={id.toString()}>
+                    <SelectItem key={id} value={id}>
                       {site.siteName}
                     </SelectItem>
                   ))}

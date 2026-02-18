@@ -12,9 +12,12 @@ import Runtime "mo:core/Runtime";
 import Int32 "mo:core/Int32";
 import Principal "mo:core/Principal";
 import Int "mo:core/Int";
+import Migration "migration";
 import MixinAuthorization "authorization/MixinAuthorization";
 import AccessControl "authorization/access-control";
 
+// Apply migration from old version of this specific actor if needed
+(with migration = Migration.run)
 actor {
   let accessControlState = AccessControl.initState();
   include MixinAuthorization(accessControlState);
@@ -81,7 +84,7 @@ actor {
   };
 
   type TankCapacity = {
-    siteId : Principal;
+    siteId : Text;
     fuelType : Text;
     capacity : Float;
     lastUpdated : Int;
@@ -89,7 +92,7 @@ actor {
   };
 
   type DailyFuelRecord = {
-    siteId : Principal; // Unique identifier for the site
+    siteId : Text; // Unique identifier for the site
     day : Text; // Date for the record (format: YYYY-MM-DD)
     fuelData : [FuelData]; // List of fuel data for the day
     inputPerson : Text; // Name of the person inputting the data
@@ -98,7 +101,7 @@ actor {
     createdBy : Principal; // User who created the record
   };
 
-  let sites = Map.empty<Principal, Site>();
+  let sites = Map.empty<Text, Site>();
   let tankCapacities = Map.empty<Text, TankCapacity>(); // Key: siteId#fuelType
   let fuelRecords = Map.empty<Text, DailyFuelRecord>(); // Key: siteId#day
 
@@ -117,19 +120,19 @@ actor {
   };
 
   type DailyPTTReportRequest = {
-    siteId : Principal;
+    siteId : Text;
     day : Text;
   };
 
   // Site Management (Admin Only)
-  public shared ({ caller }) func createSite(siteId : Principal, site : Site) : async () {
+  public shared ({ caller }) func createSite(siteId : Text, site : Site) : async () {
     if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
       Runtime.trap("Unauthorized: Only admins can create sites");
     };
     sites.add(siteId, site);
   };
 
-  public shared ({ caller }) func updateSite(siteId : Principal, site : Site) : async () {
+  public shared ({ caller }) func updateSite(siteId : Text, site : Site) : async () {
     if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
       Runtime.trap("Unauthorized: Only admins can update sites");
     };
@@ -139,21 +142,21 @@ actor {
     };
   };
 
-  public shared ({ caller }) func deleteSite(siteId : Principal) : async () {
+  public shared ({ caller }) func deleteSite(siteId : Text) : async () {
     if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
       Runtime.trap("Unauthorized: Only admins can delete sites");
     };
     sites.remove(siteId);
   };
 
-  public query ({ caller }) func getSite(siteId : Principal) : async ?Site {
+  public query ({ caller }) func getSite(siteId : Text) : async ?Site {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can view sites");
     };
     sites.get(siteId);
   };
 
-  public query ({ caller }) func getAllSites() : async [(Principal, Site)] {
+  public query ({ caller }) func getAllSites() : async [(Text, Site)] {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can view sites");
     };
@@ -165,7 +168,7 @@ actor {
     if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
       Runtime.trap("Unauthorized: Only admins can update tank capacity");
     };
-    let key = capacity.siteId.toText() # "#" # capacity.fuelType;
+    let key = capacity.siteId # "#" # capacity.fuelType;
     let updatedCapacity = {
       siteId = capacity.siteId;
       fuelType = capacity.fuelType;
@@ -176,11 +179,11 @@ actor {
     tankCapacities.add(key, updatedCapacity);
   };
 
-  public query ({ caller }) func getTankCapacity(siteId : Principal, fuelType : Text) : async ?TankCapacity {
+  public query ({ caller }) func getTankCapacity(siteId : Text, fuelType : Text) : async ?TankCapacity {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can view tank capacity");
     };
-    let key = siteId.toText() # "#" # fuelType;
+    let key = siteId # "#" # fuelType;
     tankCapacities.get(key);
   };
 
@@ -191,7 +194,7 @@ actor {
     tankCapacities.entries().toArray();
   };
 
-  public query ({ caller }) func getTankCapacitiesForSite(siteId : Principal) : async [TankCapacity] {
+  public query ({ caller }) func getTankCapacitiesForSite(siteId : Text) : async [TankCapacity] {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can view tank capacities");
     };
@@ -204,7 +207,7 @@ actor {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can create fuel records");
     };
-    let key = record.siteId.toText() # "#" # record.day;
+    let key = record.siteId # "#" # record.day;
     let recordWithCreator = {
       siteId = record.siteId;
       day = record.day;
@@ -221,7 +224,7 @@ actor {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can update fuel records");
     };
-    let key = record.siteId.toText() # "#" # record.day;
+    let key = record.siteId # "#" # record.day;
     switch (fuelRecords.get(key)) {
       case null { Runtime.trap("Fuel record not found") };
       case (?existingRecord) {
@@ -243,15 +246,15 @@ actor {
     };
   };
 
-  public query ({ caller }) func getDailyFuelRecord(siteId : Principal, day : Text) : async ?DailyFuelRecord {
+  public query ({ caller }) func getDailyFuelRecord(siteId : Text, day : Text) : async ?DailyFuelRecord {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can view fuel records");
     };
-    let key = siteId.toText() # "#" # day;
+    let key = siteId # "#" # day;
     fuelRecords.get(key);
   };
 
-  public query ({ caller }) func getDailyFuelRecordsForSite(siteId : Principal) : async [DailyFuelRecord] {
+  public query ({ caller }) func getDailyFuelRecordsForSite(siteId : Text) : async [DailyFuelRecord] {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Only users can view fuel records");
     };
@@ -276,7 +279,7 @@ actor {
     if (request.day == "") {
       Runtime.trap("Date is required");
     };
-    let key = request.siteId.toText() # "#" # request.day;
+    let key = request.siteId # "#" # request.day;
     fuelRecords.get(key);
   };
 
@@ -361,7 +364,7 @@ actor {
     };
   };
 
-  public query ({ caller }) func getStatusCategoryCounts(siteId : Principal) : async {
+  public query ({ caller }) func getStatusCategoryCounts(siteId : Text) : async {
     critical : Nat;
     warning : Nat;
     safe : Nat;

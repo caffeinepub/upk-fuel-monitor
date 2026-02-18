@@ -1,112 +1,116 @@
 {
   "kind": "build_request",
-  "title": "Add Sites/Units management menu and CRUD page",
+  "title": "Change Site ID from Principal to free-text code across the app",
   "projectName": "UPK Fuel Monitor",
   "priority": "normal",
   "requirements": [
     {
-      "id": "REQ-12",
-      "text": "Add a new Sites/Units management route and page that allows an authenticated admin to view the list of sites and perform CRUD (create, edit, delete) operations from the UI.",
-      "target": "frontend",
+      "id": "REQ-16",
+      "text": "Update the backend data model so `siteId` is a `Text` (free-text code such as `ULPLTD-WAENA`, `PLTD-ARSO`, `PLTMG-MPP-50MW`) instead of `Principal` for all site-related entities (Sites, TankCapacity, DailyFuelRecord, DailyPTTReportRequest) and all related storage keys and lookups.",
+      "target": "backend",
       "source": {
         "messageIds": [
-          "msg-6",
-          "msg-9"
+          "msg-5"
         ],
         "quotes": [
-          "SEMPURNAKAN PEMANBAHAN MENU SITE DAN ITEM YANG LAIN AGAR DAPAT DI EDIT",
-          "YA"
+          "ya ubah jd test biasa"
         ]
       },
       "acceptanceCriteria": [
-        "A new route (e.g. \"/sites\") is registered in the TanStack Router so it renders a new Sites management page component.",
-        "The Sites management page displays a table of all sites using the existing getAllSites query (show at least: Site ID/Principal, siteName, address, region, isActive).",
-        "The page provides actions to Add, Edit, and Delete a site via dialogs/modals using shadcn UI components.",
-        "All user-facing strings introduced by this feature (menu label, headings, button labels, empty states, validation messages) are in English."
+        "The Motoko types `TankCapacity.siteId`, `DailyFuelRecord.siteId`, and `DailyPTTReportRequest.siteId` are `Text` (not `Principal`).",
+        "The sites map uses `Text` keys (not `Principal`).",
+        "All composite keys and comparisons that previously used `siteId.toText()` are updated to use the `Text` siteId directly.",
+        "Backend compiles and candid interface reflects `Text` for siteId parameters/fields."
       ]
     },
     {
-      "id": "REQ-13",
-      "text": "Add a new navigation menu item in the main AppShell header navigation that links to the Sites/Units management page.",
-      "target": "frontend",
+      "id": "REQ-17",
+      "text": "Update backend canister APIs that currently accept/return `siteId : Principal` to accept/return `siteId : Text`, including at minimum: `createSite`, `updateSite`, `deleteSite`, `getSite`, `getAllSites`, `getTankCapacity`, `getTankCapacitiesForSite`, `getDailyFuelRecord`, `getDailyFuelRecordsForSite`, `getDailyPTTReport`, and `getStatusCategoryCounts`.",
+      "target": "backend",
       "source": {
         "messageIds": [
-          "msg-6",
-          "msg-9"
+          "msg-5"
         ],
         "quotes": [
-          "SEMPURNAKAN PEMANBAHAN MENU SITE DAN ITEM YANG LAIN AGAR DAPAT DI EDIT",
-          "YA"
+          "ya ubah jd test biasa"
         ]
       },
       "acceptanceCriteria": [
-        "The AppShell nav includes a new item that navigates to the Sites page on desktop and mobile menus.",
-        "The nav item has an icon consistent with existing nav items (lucide-react) and uses an English label (e.g., \"Sites / Units\").",
-        "Active route styling works the same way as other nav items."
+        "All listed methods accept `Text` site IDs where applicable.",
+        "All methods that return site identifiers (e.g., `getAllSites`) return `(Text, Site)` entries.",
+        "All call sites within `backend/main.mo` are updated accordingly and compile."
       ]
     },
     {
-      "id": "REQ-14",
-      "text": "Implement React Query mutations for site CRUD and wire them into the Sites/Units management UI using the existing backend canister methods createSite(siteId, site), updateSite(siteId, site), and deleteSite(siteId).",
-      "target": "frontend",
+      "id": "REQ-18",
+      "text": "Add upgrade safety: if the canister currently persists any existing state that uses `Principal` site IDs, provide a conditional migration in `backend/migration.mo` to convert existing siteId keys/fields to `Text` using `Principal.toText()` so existing data continues to work after upgrade.",
+      "target": "backend",
       "source": {
         "messageIds": [
-          "msg-6"
+          "msg-5"
         ],
         "quotes": [
-          "SEMPURNAKAN PEMANBAHAN MENU SITE DAN ITEM YANG LAIN AGAR DAPAT DI EDIT"
+          "ya ubah jd test biasa"
         ]
       },
       "acceptanceCriteria": [
-        "frontend/src/hooks/useQueries.ts includes new mutation hooks for createSite, updateSite, and deleteSite (in addition to the existing useGetAllSites).",
-        "After any successful create/update/delete mutation, the sites query is invalidated/refetched so the table updates without a manual refresh.",
-        "The create/edit form collects exactly these Site fields: siteName, address, region, isActive, and also collects a Site ID value as a Principal text input required by the backend API.",
-        "Mutation errors (including unauthorized/admin-only errors) are shown to the user in the UI in English."
+        "If stable state is present for sites/tank capacities/fuel records, migration converts Principal-based IDs to their textual representation.",
+        "If no such stable state exists, `migration.mo` is not added/modified (per conditional migration policy).",
+        "Post-upgrade, previously stored records remain accessible via the converted Text site IDs."
       ]
     },
     {
-      "id": "REQ-15",
-      "text": "Add basic form validation and safe-delete confirmation for site management operations.",
+      "id": "REQ-19",
+      "text": "Update the Sites / Units Management UI to treat Site ID as a free-text code (not a Principal): remove Principal parsing/validation and allow codes like `PLTMG-MPP-50MW` to be created and stored.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-6"
+          "msg-5"
         ],
         "quotes": [
-          "SEMPURNAKAN PEMANBAHAN MENU SITE DAN ITEM YANG LAIN AGAR DAPAT DI EDIT"
+          "ya ubah jd test biasa"
         ]
       },
       "acceptanceCriteria": [
-        "Create/Edit form validates required fields (at minimum: Site ID, siteName) and prevents submission when invalid.",
-        "Site ID input validates that it can be parsed as a Principal before calling the backend.",
-        "Delete action requires an explicit confirmation step (dialog) before calling deleteSite.",
-        "Canceling dialogs does not mutate data and restores the page to its prior state."
+        "On `frontend/src/pages/SitesPage.tsx`, the Site ID field no longer validates via `Principal.fromText(...)` and no longer shows an error like \"Invalid Principal format\".",
+        "The Site ID label and placeholder are updated to reflect a free-text code (English user-facing text).",
+        "Creating a site with `siteId = \"PLTMG-MPP-50MW\"` succeeds end-to-end (UI -> backend -> refetch -> appears in list).",
+        "The sites table displays the full Site ID (or a sensible truncation with the full value accessible via tooltip/title), and does not assume Principal formatting."
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "text": "Update React Query hooks and all frontend pages that currently use `Principal` for `siteId` (queries, mutations, filters, routing params, and forms) to use `string` site IDs end-to-end, matching the updated backend candid types.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-5"
+        ],
+        "quotes": [
+          "ya ubah jd test biasa"
+        ]
+      },
+      "acceptanceCriteria": [
+        "In `frontend/src/hooks/useQueries.ts`, site CRUD mutations accept `siteId: string` and call backend methods with `Text` site IDs.",
+        "Any hooks that fetch records by site (e.g., `useGetDailyFuelRecord`) accept `siteId: string | undefined` and use `string` in query keys.",
+        "Pages that select/filter by site (Dashboard/Charts/Records/Table/PTT/Daily Fuel Form/Tank Capacity) continue to work with the new string site IDs and do not import or require `@dfinity/principal` for site selection.",
+        "All TypeScript types generated/used for `DailyFuelRecord`, `TankCapacity`, and PTT request handling compile with `siteId` as `string`.",
+        "No user-facing text introduces non-English wording as part of this change."
       ]
     }
   ],
   "constraints": [
-    "Do not edit any files under frontend/src/components/ui (shadcn UI sources must be composed, not modified).",
-    "Do not edit immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx.",
-    "Backend must remain single-actor architecture; only add backend changes if strictly necessary for the requested Sites CRUD UI.",
-    "Use English for any new user-facing text added as part of this build request."
+    "Backend must remain a single-actor Motoko canister with all logic in `backend/main.mo` (migration only if needed).",
+    "Do not edit any files under `frontend/src/components/ui` or any paths listed in `frontend.immutablePaths`.",
+    "Use English for any user-facing text changed/added as part of this request."
   ],
   "nonGoals": [
-    "Rewriting existing Indonesian UI text across the app into English.",
-    "Implementing a full admin/role management UI (grant/revoke admin, user invitations, etc.).",
-    "Changing backend data models or replacing Principal-based Site IDs with a different ID scheme."
+    "Adding new site fields beyond the existing Site model (siteName, address, region, isActive).",
+    "Changing authentication/authorization behavior (still Internet Identity + admin-gated site management).",
+    "Adding external databases or third-party services."
   ],
   "imageRequirements": {
     "required": [],
     "edits": []
-  },
-  "userProfileUpdate": {
-    "goalsToAdd": [],
-    "goalsToRemove": [],
-    "preferencesToAdd": [],
-    "preferencesToRemove": [],
-    "miscToAdd": [],
-    "miscToRemove": [],
-    "fieldsToSet": {},
-    "fieldsToDelete": []
   }
 }

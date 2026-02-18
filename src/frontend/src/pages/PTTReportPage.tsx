@@ -15,7 +15,7 @@ export default function PTTReportPage() {
 
   const siteMap = useMemo(() => {
     if (!sites) return new Map();
-    return new Map(sites.map(([id, site]) => [id.toString(), site]));
+    return new Map(sites.map(([id, site]) => [id, site]));
   }, [sites]);
 
   const reportData = useMemo(() => {
@@ -24,7 +24,7 @@ export default function PTTReportPage() {
     return records
       .filter(r => r.day === selectedDate)
       .map(record => {
-        const site = siteMap.get(record.siteId.toString());
+        const site = siteMap.get(record.siteId);
         const fuel = record.fuelData[0];
         const availability = fuel?.tankCapacity > 0 
           ? (fuel.totalStock / fuel.tankCapacity) * 100 

@@ -37,7 +37,7 @@ export const DailyFuelRecord = IDL.Record({
   'inputStartTime' : IDL.Int,
   'createdBy' : IDL.Principal,
   'fuelData' : IDL.Vec(FuelData),
-  'siteId' : IDL.Principal,
+  'siteId' : IDL.Text,
   'comments' : IDL.Text,
 });
 export const Site = IDL.Record({
@@ -50,7 +50,7 @@ export const TankCapacity = IDL.Record({
   'lastUpdated' : IDL.Int,
   'updatedBy' : IDL.Principal,
   'fuelType' : IDL.Text,
-  'siteId' : IDL.Principal,
+  'siteId' : IDL.Text,
   'capacity' : IDL.Float64,
 });
 export const UserProfile = IDL.Record({
@@ -60,25 +60,21 @@ export const UserProfile = IDL.Record({
 });
 export const DailyPTTReportRequest = IDL.Record({
   'day' : IDL.Text,
-  'siteId' : IDL.Principal,
+  'siteId' : IDL.Text,
 });
 
 export const idlService = IDL.Service({
   '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
   'createDailyFuelRecord' : IDL.Func([DailyFuelRecord], [], []),
-  'createSite' : IDL.Func([IDL.Principal, Site], [], []),
-  'deleteSite' : IDL.Func([IDL.Principal], [], []),
+  'createSite' : IDL.Func([IDL.Text, Site], [], []),
+  'deleteSite' : IDL.Func([IDL.Text], [], []),
   'getAllDailyFuelRecords' : IDL.Func(
       [],
       [IDL.Vec(DailyFuelRecord)],
       ['query'],
     ),
-  'getAllSites' : IDL.Func(
-      [],
-      [IDL.Vec(IDL.Tuple(IDL.Principal, Site))],
-      ['query'],
-    ),
+  'getAllSites' : IDL.Func([], [IDL.Vec(IDL.Tuple(IDL.Text, Site))], ['query']),
   'getAllTankCapacities' : IDL.Func(
       [],
       [IDL.Vec(IDL.Tuple(IDL.Text, TankCapacity))],
@@ -92,12 +88,12 @@ export const idlService = IDL.Service({
       ['query'],
     ),
   'getDailyFuelRecord' : IDL.Func(
-      [IDL.Principal, IDL.Text],
+      [IDL.Text, IDL.Text],
       [IDL.Opt(DailyFuelRecord)],
       ['query'],
     ),
   'getDailyFuelRecordsForSite' : IDL.Func(
-      [IDL.Principal],
+      [IDL.Text],
       [IDL.Vec(DailyFuelRecord)],
       ['query'],
     ),
@@ -123,9 +119,9 @@ export const idlService = IDL.Service({
       ],
       ['query'],
     ),
-  'getSite' : IDL.Func([IDL.Principal], [IDL.Opt(Site)], ['query']),
+  'getSite' : IDL.Func([IDL.Text], [IDL.Opt(Site)], ['query']),
   'getStatusCategoryCounts' : IDL.Func(
-      [IDL.Principal],
+      [IDL.Text],
       [
         IDL.Record({
           'warning' : IDL.Nat,
@@ -136,12 +132,12 @@ export const idlService = IDL.Service({
       ['query'],
     ),
   'getTankCapacitiesForSite' : IDL.Func(
-      [IDL.Principal],
+      [IDL.Text],
       [IDL.Vec(TankCapacity)],
       ['query'],
     ),
   'getTankCapacity' : IDL.Func(
-      [IDL.Principal, IDL.Text],
+      [IDL.Text, IDL.Text],
       [IDL.Opt(TankCapacity)],
       ['query'],
     ),
@@ -153,7 +149,7 @@ export const idlService = IDL.Service({
   'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
   'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
   'updateDailyFuelRecord' : IDL.Func([DailyFuelRecord], [], []),
-  'updateSite' : IDL.Func([IDL.Principal, Site], [], []),
+  'updateSite' : IDL.Func([IDL.Text, Site], [], []),
   'updateTankCapacity' : IDL.Func([TankCapacity], [], []),
 });
 
@@ -189,7 +185,7 @@ export const idlFactory = ({ IDL }) => {
     'inputStartTime' : IDL.Int,
     'createdBy' : IDL.Principal,
     'fuelData' : IDL.Vec(FuelData),
-    'siteId' : IDL.Principal,
+    'siteId' : IDL.Text,
     'comments' : IDL.Text,
   });
   const Site = IDL.Record({
@@ -202,7 +198,7 @@ export const idlFactory = ({ IDL }) => {
     'lastUpdated' : IDL.Int,
     'updatedBy' : IDL.Principal,
     'fuelType' : IDL.Text,
-    'siteId' : IDL.Principal,
+    'siteId' : IDL.Text,
     'capacity' : IDL.Float64,
   });
   const UserProfile = IDL.Record({
@@ -212,15 +208,15 @@ export const idlFactory = ({ IDL }) => {
   });
   const DailyPTTReportRequest = IDL.Record({
     'day' : IDL.Text,
-    'siteId' : IDL.Principal,
+    'siteId' : IDL.Text,
   });
   
   return IDL.Service({
     '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
     'createDailyFuelRecord' : IDL.Func([DailyFuelRecord], [], []),
-    'createSite' : IDL.Func([IDL.Principal, Site], [], []),
-    'deleteSite' : IDL.Func([IDL.Principal], [], []),
+    'createSite' : IDL.Func([IDL.Text, Site], [], []),
+    'deleteSite' : IDL.Func([IDL.Text], [], []),
     'getAllDailyFuelRecords' : IDL.Func(
         [],
         [IDL.Vec(DailyFuelRecord)],
@@ -228,7 +224,7 @@ export const idlFactory = ({ IDL }) => {
       ),
     'getAllSites' : IDL.Func(
         [],
-        [IDL.Vec(IDL.Tuple(IDL.Principal, Site))],
+        [IDL.Vec(IDL.Tuple(IDL.Text, Site))],
         ['query'],
       ),
     'getAllTankCapacities' : IDL.Func(
@@ -244,12 +240,12 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getDailyFuelRecord' : IDL.Func(
-        [IDL.Principal, IDL.Text],
+        [IDL.Text, IDL.Text],
         [IDL.Opt(DailyFuelRecord)],
         ['query'],
       ),
     'getDailyFuelRecordsForSite' : IDL.Func(
-        [IDL.Principal],
+        [IDL.Text],
         [IDL.Vec(DailyFuelRecord)],
         ['query'],
       ),
@@ -275,9 +271,9 @@ export const idlFactory = ({ IDL }) => {
         ],
         ['query'],
       ),
-    'getSite' : IDL.Func([IDL.Principal], [IDL.Opt(Site)], ['query']),
+    'getSite' : IDL.Func([IDL.Text], [IDL.Opt(Site)], ['query']),
     'getStatusCategoryCounts' : IDL.Func(
-        [IDL.Principal],
+        [IDL.Text],
         [
           IDL.Record({
             'warning' : IDL.Nat,
@@ -288,12 +284,12 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getTankCapacitiesForSite' : IDL.Func(
-        [IDL.Principal],
+        [IDL.Text],
         [IDL.Vec(TankCapacity)],
         ['query'],
       ),
     'getTankCapacity' : IDL.Func(
-        [IDL.Principal, IDL.Text],
+        [IDL.Text, IDL.Text],
         [IDL.Opt(TankCapacity)],
         ['query'],
       ),
@@ -305,7 +301,7 @@ export const idlFactory = ({ IDL }) => {
     'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
     'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
     'updateDailyFuelRecord' : IDL.Func([DailyFuelRecord], [], []),
-    'updateSite' : IDL.Func([IDL.Principal, Site], [], []),
+    'updateSite' : IDL.Func([IDL.Text, Site], [], []),
     'updateTankCapacity' : IDL.Func([TankCapacity], [], []),
   });
 };

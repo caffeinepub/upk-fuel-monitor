@@ -16,10 +16,10 @@ export interface DailyFuelRecord {
   'inputStartTime' : bigint,
   'createdBy' : Principal,
   'fuelData' : Array<FuelData>,
-  'siteId' : Principal,
+  'siteId' : string,
   'comments' : string,
 }
-export interface DailyPTTReportRequest { 'day' : string, 'siteId' : Principal }
+export interface DailyPTTReportRequest { 'day' : string, 'siteId' : string }
 export interface FuelData {
   'tankCapacity' : number,
   'stockBeforeTankCar' : number,
@@ -48,7 +48,7 @@ export interface TankCapacity {
   'lastUpdated' : bigint,
   'updatedBy' : Principal,
   'fuelType' : string,
-  'siteId' : Principal,
+  'siteId' : string,
   'capacity' : number,
 }
 export interface UserProfile {
@@ -63,22 +63,16 @@ export interface _SERVICE {
   '_initializeAccessControlWithSecret' : ActorMethod<[string], undefined>,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
   'createDailyFuelRecord' : ActorMethod<[DailyFuelRecord], undefined>,
-  'createSite' : ActorMethod<[Principal, Site], undefined>,
-  'deleteSite' : ActorMethod<[Principal], undefined>,
+  'createSite' : ActorMethod<[string, Site], undefined>,
+  'deleteSite' : ActorMethod<[string], undefined>,
   'getAllDailyFuelRecords' : ActorMethod<[], Array<DailyFuelRecord>>,
-  'getAllSites' : ActorMethod<[], Array<[Principal, Site]>>,
+  'getAllSites' : ActorMethod<[], Array<[string, Site]>>,
   'getAllTankCapacities' : ActorMethod<[], Array<[string, TankCapacity]>>,
   'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
   'getConcatenatedInputStockTimes' : ActorMethod<[string], string>,
-  'getDailyFuelRecord' : ActorMethod<
-    [Principal, string],
-    [] | [DailyFuelRecord]
-  >,
-  'getDailyFuelRecordsForSite' : ActorMethod<
-    [Principal],
-    Array<DailyFuelRecord>
-  >,
+  'getDailyFuelRecord' : ActorMethod<[string, string], [] | [DailyFuelRecord]>,
+  'getDailyFuelRecordsForSite' : ActorMethod<[string], Array<DailyFuelRecord>>,
   'getDailyPTTReport' : ActorMethod<
     [DailyPTTReportRequest],
     [] | [DailyFuelRecord]
@@ -97,18 +91,18 @@ export interface _SERVICE {
       'activeSites' : bigint,
     }
   >,
-  'getSite' : ActorMethod<[Principal], [] | [Site]>,
+  'getSite' : ActorMethod<[string], [] | [Site]>,
   'getStatusCategoryCounts' : ActorMethod<
-    [Principal],
+    [string],
     { 'warning' : bigint, 'safe' : bigint, 'critical' : bigint }
   >,
-  'getTankCapacitiesForSite' : ActorMethod<[Principal], Array<TankCapacity>>,
-  'getTankCapacity' : ActorMethod<[Principal, string], [] | [TankCapacity]>,
+  'getTankCapacitiesForSite' : ActorMethod<[string], Array<TankCapacity>>,
+  'getTankCapacity' : ActorMethod<[string, string], [] | [TankCapacity]>,
   'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
   'isCallerAdmin' : ActorMethod<[], boolean>,
   'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,
   'updateDailyFuelRecord' : ActorMethod<[DailyFuelRecord], undefined>,
-  'updateSite' : ActorMethod<[Principal, Site], undefined>,
+  'updateSite' : ActorMethod<[string, Site], undefined>,
   'updateTankCapacity' : ActorMethod<[TankCapacity], undefined>,
 }
 export declare const idlService: IDL.ServiceClass;

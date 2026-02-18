@@ -37,19 +37,19 @@ export interface DailyFuelRecord {
     inputStartTime: bigint;
     createdBy: Principal;
     fuelData: Array<FuelData>;
-    siteId: Principal;
+    siteId: string;
     comments: string;
 }
 export interface TankCapacity {
     lastUpdated: bigint;
     updatedBy: Principal;
     fuelType: string;
-    siteId: Principal;
+    siteId: string;
     capacity: number;
 }
 export interface DailyPTTReportRequest {
     day: string;
-    siteId: Principal;
+    siteId: string;
 }
 export interface UserProfile {
     name: string;
@@ -64,16 +64,16 @@ export enum UserRole {
 export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     createDailyFuelRecord(record: DailyFuelRecord): Promise<void>;
-    createSite(siteId: Principal, site: Site): Promise<void>;
-    deleteSite(siteId: Principal): Promise<void>;
+    createSite(siteId: string, site: Site): Promise<void>;
+    deleteSite(siteId: string): Promise<void>;
     getAllDailyFuelRecords(): Promise<Array<DailyFuelRecord>>;
-    getAllSites(): Promise<Array<[Principal, Site]>>;
+    getAllSites(): Promise<Array<[string, Site]>>;
     getAllTankCapacities(): Promise<Array<[string, TankCapacity]>>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
     getConcatenatedInputStockTimes(day: string): Promise<string>;
-    getDailyFuelRecord(siteId: Principal, day: string): Promise<DailyFuelRecord | null>;
-    getDailyFuelRecordsForSite(siteId: Principal): Promise<Array<DailyFuelRecord>>;
+    getDailyFuelRecord(siteId: string, day: string): Promise<DailyFuelRecord | null>;
+    getDailyFuelRecordsForSite(siteId: string): Promise<Array<DailyFuelRecord>>;
     getDailyPTTReport(request: DailyPTTReportRequest): Promise<DailyFuelRecord | null>;
     getDashboardKPIs(): Promise<{
         warningCount: bigint;
@@ -86,18 +86,18 @@ export interface backendInterface {
         totalFuelStock: number;
         activeSites: bigint;
     }>;
-    getSite(siteId: Principal): Promise<Site | null>;
-    getStatusCategoryCounts(siteId: Principal): Promise<{
+    getSite(siteId: string): Promise<Site | null>;
+    getStatusCategoryCounts(siteId: string): Promise<{
         warning: bigint;
         safe: bigint;
         critical: bigint;
     }>;
-    getTankCapacitiesForSite(siteId: Principal): Promise<Array<TankCapacity>>;
-    getTankCapacity(siteId: Principal, fuelType: string): Promise<TankCapacity | null>;
+    getTankCapacitiesForSite(siteId: string): Promise<Array<TankCapacity>>;
+    getTankCapacity(siteId: string, fuelType: string): Promise<TankCapacity | null>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     updateDailyFuelRecord(record: DailyFuelRecord): Promise<void>;
-    updateSite(siteId: Principal, site: Site): Promise<void>;
+    updateSite(siteId: string, site: Site): Promise<void>;
     updateTankCapacity(capacity: TankCapacity): Promise<void>;
 }

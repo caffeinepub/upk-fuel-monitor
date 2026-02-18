@@ -1,59 +1,70 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-18T05:09:25.190Z",
-  "summary": "The diff adds a new /sites route, a new SitesPage, a new nav item linking to it (desktop + mobile), and React Query mutations for create/update/delete with cache invalidation. The SitesPage includes form state and validation (including Principal parsing) and uses shadcn Dialog/AlertDialog components, but key CRUD wiring/details (table columns, submit/delete handlers, and user-visible error rendering) are truncated and cannot be fully verified from the provided diff excerpt.",
+  "generatedAt": "2026-02-18T06:02:10.093Z",
+  "summary": "Backend and frontend were partially updated to use free-text (Text/string) site IDs. The backend types for TankCapacity and DailyFuelRecord now use Text and sites map appears to use Text keys, and a migration file was added. However, evidence of updating DailyPTTReportRequest and the full set of required canister APIs is not present in the diff summary. On the frontend, SitesPage no longer performs Principal validation and site CRUD hooks use string siteId, but at least one page (DailyFuelFormPage) still imports/uses @dfinity/principal and non-English UI text appears in multiple pages, conflicting with the English-only constraint for changed/added text.",
   "missing_requirements": [
     {
-      "id": "REQ-12",
-      "requirement": "Sites management page displays a table of all sites using getAllSites and shows at least: Site ID/Principal, siteName, address, region, isActive.",
-      "reason": "SitesPage imports Table components and fetches sites via useGetAllSites(), but the rendered table and its columns are not visible in the provided truncated file excerpt, so the required displayed fields cannot be confirmed.",
+      "id": "REQ-16",
+      "requirement": "Update the backend data model so `siteId` is a `Text` (free-text code) instead of `Principal` for all site-related entities (Sites, TankCapacity, DailyFuelRecord, DailyPTTReportRequest) and all related storage keys and lookups.",
+      "reason": "Diff shows TankCapacity.siteId and DailyFuelRecord.siteId changed to Text and `sites` map uses Text keys, but there is no evidence that `DailyPTTReportRequest.siteId` was updated to Text or that all composite keys/lookups/comparisons were updated accordingly (file is truncated before those definitions/uses).",
       "evidence": [
-        "frontend/src/pages/SitesPage.tsx (truncated)"
+        "backend/main.mo",
+        "backend/migration.mo"
       ]
     },
     {
-      "id": "REQ-12",
-      "requirement": "Provide Add, Edit, and Delete actions via dialogs/modals using shadcn UI components.",
-      "reason": "Dialog/AlertDialog imports and open/close handlers are present, but the actual rendered action buttons and dialog contents/footers (including wiring to mutations) are in truncated sections, so full CRUD UI actions cannot be confirmed.",
+      "id": "REQ-17",
+      "requirement": "Update backend canister APIs that currently accept/return `siteId : Principal` to accept/return `siteId : Text`, including at minimum: createSite, updateSite, deleteSite, getSite, getAllSites, getTankCapacity, getTankCapacitiesForSite, getDailyFuelRecord, getDailyFuelRecordsForSite, getDailyPTTReport, and getStatusCategoryCounts.",
+      "reason": "The diff summary does not show the relevant method signatures/implementations; backend/main.mo is truncated before the canister methods, so it cannot be verified that all listed APIs were updated to use Text site IDs and that return types (e.g., getAllSites returning (Text, Site) entries) are correct.",
       "evidence": [
-        "frontend/src/pages/SitesPage.tsx (truncated)"
+        "backend/main.mo"
       ]
     },
     {
-      "id": "REQ-14",
-      "requirement": "Wire createSite/updateSite/deleteSite mutations into the UI and show mutation errors (including unauthorized/admin-only errors) to the user in English.",
-      "reason": "Mutation hooks are implemented in useQueries.ts and SitesPage stores mutationError state, but the actual mutation invocation and UI error display are in truncated content (handleSubmit is cut off), so error surfacing and full wiring cannot be verified.",
+      "id": "REQ-18",
+      "requirement": "Add upgrade safety: if existing stable state uses Principal site IDs, provide a conditional migration in backend/migration.mo to convert to Text using Principal.toText() so existing data continues to work after upgrade.",
+      "reason": "A migration was added and migrates sites, tankCapacities, and fuelRecords, but there is no evidence it handles DailyPTTReportRequest state (required by REQ-16 scope) or any other site-related persisted entities beyond those three.",
       "evidence": [
-        "frontend/src/hooks/useQueries.ts",
-        "frontend/src/pages/SitesPage.tsx (truncated)"
+        "backend/migration.mo"
       ]
     },
     {
-      "id": "REQ-15",
-      "requirement": "Delete action requires an explicit confirmation step (dialog) before calling deleteSite; canceling does not mutate and restores prior state.",
-      "reason": "AlertDialog imports and delete dialog open/close state exist, but the actual confirmation action handler calling deleteSite (and cancel behavior) is not visible due to truncation, so safe-delete confirmation flow cannot be fully confirmed.",
+      "id": "REQ-20",
+      "requirement": "Update React Query hooks and all frontend pages that currently use Principal for siteId (queries, mutations, filters, routing params, and forms) to use string site IDs end-to-end, and pages should not import/require @dfinity/principal for site selection.",
+      "reason": "DailyFuelFormPage still imports `Principal` from `@dfinity/principal` and uses it when constructing a DailyFuelRecord (`createdBy: Principal.anonymous()`), indicating lingering Principal usage in a site-related workflow.",
       "evidence": [
-        "frontend/src/pages/SitesPage.tsx (truncated)"
+        "frontend/src/pages/DailyFuelFormPage.tsx"
       ]
     }
   ],
   "hallucinated_features": [
     {
-      "description": "Site CRUD mutations also invalidate dashboard KPIs (and delete additionally invalidates dailyFuelRecords) beyond just refetching the sites list.",
-      "reason": "REQ-14 only requires invalidating/refetching the sites query so the table updates; additional invalidations are extra behavior not requested.",
+      "description": "Added/retained non-English (Indonesian) user-facing text across multiple pages (e.g., charts/status labels, headings, buttons).",
+      "reason": "BuildRequest constraint requires English for any user-facing text changed/added as part of this request; the diff shows user-facing strings like \"Grafik & Visualisasi\", \"Kritis\", \"Waspada\", \"Aman\", \"Kembali\", \"Cetak\", etc. It is not clear whether all of these strings were newly introduced by this change, but they are present in modified files in the diff summary.",
       "evidence": [
-        "frontend/src/hooks/useQueries.ts"
+        "frontend/src/pages/ChartsPage.tsx",
+        "frontend/src/pages/DailyFuelFormPage.tsx",
+        "frontend/src/pages/DashboardPage.tsx",
+        "frontend/src/pages/PTTReportPage.tsx",
+        "frontend/src/pages/RecordsTablePage.tsx",
+        "frontend/src/pages/TankCapacityPage.tsx"
       ]
     }
   ],
-  "confidence": 0.58,
+  "confidence": 0.62,
   "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
     "frontend-file-summaries.txt",
-    "frontend/src/App.tsx",
-    "frontend/src/components/layout/AppShell.tsx",
     "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/ChartsPage.tsx",
+    "frontend/src/pages/DailyFuelFormPage.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/PTTReportPage.tsx",
+    "frontend/src/pages/RecordsTablePage.tsx",
     "frontend/src/pages/SitesPage.tsx",
+    "frontend/src/pages/TankCapacityPage.tsx",
     "project_state.json"
   ]
 }

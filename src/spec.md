@@ -1,14 +1,13 @@
 # Specification
 
 ## Summary
-**Goal:** Add an admin-facing Sites / Units management section with a dedicated route, navigation entry, and full CRUD UI for sites.
+**Goal:** Change Site ID across the application from a `Principal` to a free-text code (`Text`/`string`) while preserving existing data where applicable.
 
 **Planned changes:**
-- Register a new TanStack Router route (e.g., `/sites`) that renders a Sites / Units management page for authenticated admins.
-- Add a new AppShell header navigation item (desktop + mobile) linking to the Sites / Units page, using a lucide-react icon and matching active-route styling.
-- Build a Sites / Units table view powered by the existing `getAllSites` query, displaying at least: Site ID/Principal, siteName, address, region, isActive.
-- Add shadcn UI dialogs/modals for Add, Edit, and Delete site actions, with safe-delete confirmation.
-- Implement React Query mutation hooks (`createSite`, `updateSite`, `deleteSite`) in `frontend/src/hooks/useQueries.ts` and invalidate/refetch the sites list after successful mutations.
-- Add basic form validation (required Site ID + siteName; Site ID must parse as a Principal) and display mutation/authorization errors in English.
+- Update backend data model and storage to use `siteId : Text` (free-text code) for all site-related entities, including map keys and composite key logic.
+- Update backend canister APIs to accept/return `siteId : Text` for all relevant site, tank capacity, daily fuel record, PTT report, and status count methods.
+- Add conditional upgrade migration (only if existing stable state uses `Principal` site IDs) to convert stored `Principal` IDs to their textual representation so existing data remains accessible.
+- Update Sites / Units Management UI to treat Site ID as a free-text code: remove Principal parsing/validation, and update label/placeholder text in English.
+- Update React Query hooks and all frontend pages to use `siteId: string` end-to-end (queries, mutations, filters, routing params, and forms) without requiring `@dfinity/principal` for site selection.
 
-**User-visible outcome:** Admin users can navigate to “Sites / Units”, view all sites, and create, edit, or delete sites from the UI with validation and confirmation prompts.
+**User-visible outcome:** Admins can create and manage sites using readable code-based Site IDs (e.g., `PLTMG-MPP-50MW`), and all site-based views (sites list, dashboard, charts, records, PTT, tank capacity, forms) continue to work with the new string Site IDs.

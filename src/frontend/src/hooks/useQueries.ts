@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useActor } from './useActor';
-import { Principal } from '@dfinity/principal';
 import type { UserProfile, DailyFuelRecord, TankCapacity, Site } from '../backend';
 
 // User Profile Queries
@@ -86,7 +85,7 @@ export function useCreateSite() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ siteId, site }: { siteId: Principal; site: Site }) => {
+    mutationFn: async ({ siteId, site }: { siteId: string; site: Site }) => {
       if (!actor) throw new Error('Actor not available');
       return actor.createSite(siteId, site);
     },
@@ -102,7 +101,7 @@ export function useUpdateSite() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ siteId, site }: { siteId: Principal; site: Site }) => {
+    mutationFn: async ({ siteId, site }: { siteId: string; site: Site }) => {
       if (!actor) throw new Error('Actor not available');
       return actor.updateSite(siteId, site);
     },
@@ -118,14 +117,13 @@ export function useDeleteSite() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (siteId: Principal) => {
+    mutationFn: async (siteId: string) => {
       if (!actor) throw new Error('Actor not available');
       return actor.deleteSite(siteId);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sites'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardKPIs'] });
-      queryClient.invalidateQueries({ queryKey: ['dailyFuelRecords'] });
     },
   });
 }
@@ -144,11 +142,11 @@ export function useGetAllDailyFuelRecords() {
   });
 }
 
-export function useGetDailyFuelRecord(siteId: Principal | undefined, day: string) {
+export function useGetDailyFuelRecord(siteId: string | undefined, day: string) {
   const { actor, isFetching } = useActor();
 
   return useQuery<DailyFuelRecord | null>({
-    queryKey: ['dailyFuelRecord', siteId?.toString(), day],
+    queryKey: ['dailyFuelRecord', siteId, day],
     queryFn: async () => {
       if (!actor || !siteId) return null;
       return actor.getDailyFuelRecord(siteId, day);
@@ -168,6 +166,7 @@ export function useCreateDailyFuelRecord() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dailyFuelRecords'] });
+      queryClient.invalidateQueries({ queryKey: ['dailyFuelRecord'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardKPIs'] });
     },
   });
@@ -184,6 +183,7 @@ export function useUpdateDailyFuelRecord() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dailyFuelRecords'] });
+      queryClient.invalidateQueries({ queryKey: ['dailyFuelRecord'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardKPIs'] });
     },
   });
@@ -203,6 +203,19 @@ export function useGetAllTankCapacities() {
   });
 }
 
+export function useGetTankCapacitiesForSite(siteId: string | undefined) {
+  const { actor, isFetching } = useActor();
+
+  return useQuery<TankCapacity[]>({
+    queryKey: ['tankCapacities', siteId],
+    queryFn: async () => {
+      if (!actor || !siteId) return [];
+      return actor.getTankCapacitiesForSite(siteId);
+    },
+    enabled: !!actor && !isFetching && !!siteId,
+  });
+}
+
 export function useUpdateTankCapacity() {
   const { actor } = useActor();
   const queryClient = useQueryClient();
@@ -214,8 +227,6 @@ export function useUpdateTankCapacity() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tankCapacities'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardKPIs'] });
-      queryClient.invalidateQueries({ queryKey: ['dailyFuelRecords'] });
     },
   });
 }

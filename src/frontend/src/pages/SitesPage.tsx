@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Principal } from '@dfinity/principal';
 import { useGetAllSites, useCreateSite, useUpdateSite, useDeleteSite, useIsCallerAdmin } from '../hooks/useQueries';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,7 +29,7 @@ export default function SitesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [selectedSiteId, setSelectedSiteId] = useState<Principal | null>(null);
+  const [selectedSiteId, setSelectedSiteId] = useState<string | null>(null);
   const [formData, setFormData] = useState<SiteFormData>({
     siteId: '',
     siteName: '',
@@ -48,12 +47,6 @@ export default function SitesPage() {
 
     if (!formData.siteId.trim()) {
       errors.siteId = 'Site ID is required';
-    } else {
-      try {
-        Principal.fromText(formData.siteId.trim());
-      } catch {
-        errors.siteId = 'Invalid Principal format';
-      }
     }
 
     if (!formData.siteName.trim()) {
@@ -79,11 +72,11 @@ export default function SitesPage() {
     setDialogOpen(true);
   };
 
-  const handleOpenEditDialog = (siteId: Principal, site: Site) => {
+  const handleOpenEditDialog = (siteId: string, site: Site) => {
     setEditMode(true);
     setSelectedSiteId(siteId);
     setFormData({
-      siteId: siteId.toString(),
+      siteId: siteId,
       siteName: site.siteName,
       address: site.address,
       region: site.region,
@@ -94,7 +87,7 @@ export default function SitesPage() {
     setDialogOpen(true);
   };
 
-  const handleOpenDeleteDialog = (siteId: Principal) => {
+  const handleOpenDeleteDialog = (siteId: string) => {
     setSelectedSiteId(siteId);
     setMutationError(null);
     setDeleteDialogOpen(true);
@@ -129,7 +122,7 @@ export default function SitesPage() {
     setMutationError(null);
 
     try {
-      const siteId = Principal.fromText(formData.siteId.trim());
+      const siteId = formData.siteId.trim();
       const site: Site = {
         siteName: formData.siteName.trim(),
         address: formData.address.trim(),
@@ -218,9 +211,9 @@ export default function SitesPage() {
           <TableBody>
             {sites && sites.length > 0 ? (
               sites.map(([siteId, site]) => (
-                <TableRow key={siteId.toString()}>
-                  <TableCell className="font-mono text-xs">
-                    {siteId.toString().slice(0, 12)}...
+                <TableRow key={siteId}>
+                  <TableCell className="font-mono text-sm" title={siteId}>
+                    {siteId}
                   </TableCell>
                   <TableCell className="font-medium">{site.siteName}</TableCell>
                   <TableCell>{site.address || '-'}</TableCell>
@@ -289,13 +282,13 @@ export default function SitesPage() {
 
             <div className="space-y-2">
               <Label htmlFor="siteId">
-                Site ID (Principal) <span className="text-destructive">*</span>
+                Site ID <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="siteId"
                 value={formData.siteId}
                 onChange={(e) => setFormData({ ...formData, siteId: e.target.value })}
-                placeholder="e.g., aaaaa-aa"
+                placeholder="e.g., PLTMG-MPP-50MW"
                 disabled={editMode || createSite.isPending || updateSite.isPending}
                 className={formErrors.siteId ? 'border-destructive' : ''}
               />

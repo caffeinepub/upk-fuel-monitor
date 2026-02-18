@@ -2,10 +2,9 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-add-a-new-sites-units-management-route-and-page-that-allows-an-authenticated-admin-to-view-the-list-of-sites-and-perform-crud-create-edit-delete-operations-from-the-ui",
-      "featureTitle": "Add a new Sites/Units management route and page that allows an authenticated admin to view the list of sites and perform CRUD (create, edit, delete) operations from the UI.",
+      "featureId": "feature-update-the-sites-units-management-ui-to-treat-site-id-as-a-free-text-code-not-a-principal-remove-principal-parsing-validation-and-allow-codes-like-pltmg-mpp-50mw-to-be-created-and-stored",
+      "featureTitle": "Update the Sites / Units Management UI to treat Site ID as a free-text code (not a Principal): remove Principal parsing/validation and allow codes like `PLTMG-MPP-50MW` to be created and stored.",
       "files": [
-        "frontend/src/App.tsx",
         "frontend/src/pages/SitesPage.tsx"
       ],
       "components": [
@@ -17,35 +16,21 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-12"
+        "REQ-19"
       ],
       "confidence": "high"
     },
     {
-      "featureId": "feature-add-a-new-navigation-menu-item-in-the-main-appshell-header-navigation-that-links-to-the-sites-units-management-page",
-      "featureTitle": "Add a new navigation menu item in the main AppShell header navigation that links to the Sites/Units management page.",
-      "files": [
-        "frontend/src/components/layout/AppShell.tsx"
-      ],
-      "components": [
-        "authorization@4.0.0",
-        "core-infrastructure@1.0.2",
-        "shadcn-ui@1.0.0",
-        "build-template-react@1.0.0",
-        "initial-app@1.0.0",
-        "github-export-icp-cli@1.0.0"
-      ],
-      "testIds": [
-        "REQ-13"
-      ],
-      "confidence": "high"
-    },
-    {
-      "featureId": "feature-implement-react-query-mutations-for-site-crud-and-wire-them-into-the-sites-units-management-ui-using-the-existing-backend-canister-methods-createsite-siteid-site-updatesite-siteid-site-and-deletesite-siteid",
-      "featureTitle": "Implement React Query mutations for site CRUD and wire them into the Sites/Units management UI using the existing backend canister methods createSite(siteId, site), updateSite(siteId, site), and deleteSite(siteId).",
+      "featureId": "feature-update-react-query-hooks-and-all-frontend-pages-that-currently-use-principal-for-siteid-queries-mutations-filters-routing-params-and-forms-to-use-string-site-ids-end-to-end-matching-the-updated-backend-candid-types",
+      "featureTitle": "Update React Query hooks and all frontend pages that currently use `Principal` for `siteId` (queries, mutations, filters, routing params, and forms) to use `string` site IDs end-to-end, matching the updated backend candid types.",
       "files": [
         "frontend/src/hooks/useQueries.ts",
-        "frontend/src/pages/SitesPage.tsx"
+        "frontend/src/pages/ChartsPage.tsx",
+        "frontend/src/pages/DailyFuelFormPage.tsx",
+        "frontend/src/pages/DashboardPage.tsx",
+        "frontend/src/pages/PTTReportPage.tsx",
+        "frontend/src/pages/RecordsTablePage.tsx",
+        "frontend/src/pages/TankCapacityPage.tsx"
       ],
       "components": [
         "authorization@4.0.0",
@@ -56,26 +41,7 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-14"
-      ],
-      "confidence": "high"
-    },
-    {
-      "featureId": "feature-add-basic-form-validation-and-safe-delete-confirmation-for-site-management-operations",
-      "featureTitle": "Add basic form validation and safe-delete confirmation for site management operations.",
-      "files": [
-        "frontend/src/pages/SitesPage.tsx"
-      ],
-      "components": [
-        "authorization@4.0.0",
-        "core-infrastructure@1.0.2",
-        "shadcn-ui@1.0.0",
-        "build-template-react@1.0.0",
-        "initial-app@1.0.0",
-        "github-export-icp-cli@1.0.0"
-      ],
-      "testIds": [
-        "REQ-15"
+        "REQ-20"
       ],
       "confidence": "high"
     }

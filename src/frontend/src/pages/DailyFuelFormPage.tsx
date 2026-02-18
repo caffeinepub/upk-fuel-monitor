@@ -20,10 +20,7 @@ export default function DailyFuelFormPage() {
   const [selectedSiteId, setSelectedSiteId] = useState<string>(search.siteId || '');
   const [day, setDay] = useState<string>(search.day || new Date().toISOString().split('T')[0]);
   
-  const { data: existingRecord } = useGetDailyFuelRecord(
-    selectedSiteId ? Principal.fromText(selectedSiteId) : undefined,
-    day
-  );
+  const { data: existingRecord } = useGetDailyFuelRecord(selectedSiteId, day);
   
   const createMutation = useCreateDailyFuelRecord();
   const updateMutation = useUpdateDailyFuelRecord();
@@ -66,7 +63,7 @@ export default function DailyFuelFormPage() {
     }
 
     const record: DailyFuelRecord = {
-      siteId: Principal.fromText(selectedSiteId),
+      siteId: selectedSiteId,
       day,
       fuelData: [formData],
       inputPerson: inputPerson.trim(),
@@ -129,7 +126,7 @@ export default function DailyFuelFormPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {sites?.map(([id, site]) => (
-                      <SelectItem key={id.toString()} value={id.toString()}>
+                      <SelectItem key={id} value={id}>
                         {site.siteName}
                       </SelectItem>
                     ))}
@@ -318,10 +315,18 @@ export default function DailyFuelFormPage() {
         </Card>
 
         <div className="flex gap-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate({ to: '/records' })}
+            disabled={isSubmitting}
+          >
+            Batal
+          </Button>
           <Button type="submit" disabled={isSubmitting} className="gap-2">
             {isSubmitting ? (
               <>
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent"></div>
+                <Save className="h-4 w-4 animate-spin" />
                 Menyimpan...
               </>
             ) : (
@@ -330,9 +335,6 @@ export default function DailyFuelFormPage() {
                 {existingRecord ? 'Update Data' : 'Simpan Data'}
               </>
             )}
-          </Button>
-          <Button type="button" variant="outline" onClick={() => navigate({ to: '/records' })}>
-            Batal
           </Button>
         </div>
       </form>
